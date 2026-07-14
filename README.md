@@ -39,7 +39,7 @@ At **k = 4** on **20 healthy male adults** (Gait120 subjects S001–S020,
 
 | Component                  | Dominant muscles | Peak time (% cycle) |
 |----------------------------|------------------|---------------------|
-| Anterior compartment       | TA, PB, PL       | 34%                 |
+| Anterolateral compartment  | TA, PB, PL       | 34%                 |
 | Lateral quadriceps         | VL, RF           | 37%                 |
 | Medial quadriceps          | VM               | 38%                 |
 | Late-phase posterior chain | SL, PB, SM, BF   | 73%                 |
@@ -52,6 +52,14 @@ knee flexor). Three of the four are plantarflexor-side muscles; BF is
 grouped in by the NMF allocation despite being mechanically a hamstring,
 which is why this component is labelled by *phase* ("late-phase
 posterior chain") rather than by function ("plantarflexor chain").
+
+*Note on the "Anterolateral compartment" row*: this component loads on
+tibialis anterior (TA, anterior compartment, an ankle dorsiflexor)
+together with peroneus longus and brevis (PL/PB, lateral/fibular
+compartment, foot evertors). It is labelled *anterolateral* rather than
+*anterior* because the peronei sit in the lateral compartment, not the
+anterior compartment; the three muscles share an early seat-off
+dorsiflexion/eversion role rather than a single anatomical compartment.
 
 NMF component ordering is permutation-ambiguous; the labels above are
 assigned post hoc from the dominant-muscle structure of this particular
