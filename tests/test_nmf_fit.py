@@ -102,9 +102,11 @@ class TestSelectKClarkDual:
 
     def test_smallest_k_preferred(self):
         """If multiple k values pass, the smallest should be chosen."""
+        # All three k satisfy the dual criterion (global >= 0.90 AND
+        # per-muscle >= 0.90), so the smallest passing k (3) must win.
         results = self._make_results({
-            3: (0.92, 0.80),
-            4: (0.96, 0.85),
-            5: (0.98, 0.90),
+            3: (0.92, 0.91),
+            4: (0.96, 0.93),
+            5: (0.98, 0.95),
         })
         assert select_k_clark_dual(results) == 3
