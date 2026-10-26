@@ -1,4 +1,9 @@
-"""Tests for Gait120 subject loading against bundled sample data."""
+"""Tests for Gait120 subject loading.
+
+The frame-offset tests use synthetic trials. The loader tests read
+Gait120 S001, which is not bundled (raw data are gitignored); they are
+skipped when ``Gait120_001_to_010/S001`` is absent.
+"""
 
 from pathlib import Path
 
@@ -10,8 +15,12 @@ from src.gait120 import StsTrial, load_subject
 
 ROOT = Path(__file__).resolve().parent.parent
 S001_DIR = ROOT / "Gait120_001_to_010" / "S001"
+needs_s001 = pytest.mark.skipif(
+    not S001_DIR.exists(), reason="Gait120 S001 raw data not present"
+)
 
 
+@needs_s001
 class TestLoadSubject:
     def test_loads_bundled_subject(self):
         subject = load_subject(S001_DIR)
@@ -73,6 +82,7 @@ class TestCycleSamples:
         with pytest.raises(ValueError):
             tr.cycle()
 
+    @needs_s001
     def test_bundled_s001_emg_is_cropped_to_total_frame(self):
         subject = load_subject(S001_DIR)
         for tr in subject.trials:
