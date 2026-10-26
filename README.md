@@ -241,8 +241,8 @@ step 4 matches Clark exactly).
    fallback (smallest k meeting global ≥ 0.90) is used and the per-muscle shortfall is
    documented as an open question
    (see [Open Methodological Questions](#open-methodological-questions)).
-   VAF is computed using the uncentered formulation from
-   Torres-Oviedo & Ting (2007).
+   VAF is computed using the uncentered formulation described by
+   Ting & Chvatal (2010).
 
 *Note*: cross-subject synergy alignment via Hungarian matching
 (`src/align.py`) is implemented as an auxiliary tool for exploratory
@@ -456,9 +456,11 @@ pretraining.
 - Cheung VCK, Turolla A, Agostini M, et al. Muscle synergy patterns as
   physiological markers of motor cortical damage. *PNAS* 2012;
   109(36):14652–14656.
-- Torres-Oviedo G, Ting LH. Muscle synergies characterizing human
-  postural responses. *J Neurophysiol* 2007. (Source of the uncentered
-  VAF formulation used in `src/vaf.py`.)
+- Ting LH, Chvatal SA. Decomposing muscle activity in motor tasks:
+  methods and interpretation. In: Danion F, Latash M (eds.), *Motor
+  Control: Theories, Experiments, and Applications*. Oxford University
+  Press, 2010, p. 102-138. (Source of the uncentered VAF formulation used
+  in `src/vaf.py` and of the unit-variance scaling convention.)
 - Allen JL, et al. *J Neurophysiol* 2017. (Encountered via Lanzani et al.
   2025; cited for the warning that synergy count alone is not a reliable
   marker of neuromuscular control change in Parkinson's disease.)

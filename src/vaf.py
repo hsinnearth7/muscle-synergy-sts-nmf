@@ -1,7 +1,7 @@
 """Variance-Accounted-For (VAF) metrics for NMF muscle synergy evaluation.
 
-Uses the uncentered / Torres-Oviedo & Ting (2007) convention adopted by
-Clark et al. (2010). All formulas are computed on the raw non-negative
+Uses the uncentered convention described by Ting & Chvatal (2010) and also
+used by Clark et al. (2010). All formulas are computed on the raw non-negative
 matrices without mean subtraction.
 """
 
