@@ -74,9 +74,11 @@ distinct components in the current decomposition (see
 
 *Figure 1. (A) Spatial weight matrix W (12 muscles × 4 components).
 (B) Mean ± SD temporal activation H across 99 sit-to-stand cycles.
-(C) Global and minimum per-muscle VAF vs. k, with Clark 2010's 0.90
-threshold. (D) NMF reconstruction quality for 4 representative muscles
-(VL, TA, BF, GM).*
+(C) Global and minimum per-muscle VAF vs. k, with a 0.90 reference line
+(Clark et al. 2010 apply 0.90 to each muscle over the whole cycle and to
+each of six gait regions pooled across muscles, not to global VAF). (D) NMF reconstruction quality for 4 representative muscles
+(VL, TA, BF, GM). This figure, rendered by `scripts/make_figure1.py`,
+appears as Figure 2 in the accompanying review manuscript.*
 
 ## Open Methodological Questions
 

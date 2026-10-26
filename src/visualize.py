@@ -26,9 +26,11 @@ def make_figure1(
     """Produce the 4-panel main figure and save PNG + PDF.
 
     Panel A: W heatmap (n_muscles x k) with annotated weights.
-    Panel B: Mean +/- SD temporal activation H across cycles.
-    Panel C: Dual VAF curves (global + min per-muscle) vs k.
-    Panel D: Reconstruction overlay for 4 representative muscles.
+    Panel B: Mean +/- SD temporal activation H across cycles (the lower
+             band edge is clipped at 0 because activations are non-negative).
+    Panel C: Global and minimum per-muscle VAF vs k.
+    Panel D: Reconstruction overlay for 4 representative muscles on one
+             example cycle; the VAF in each title is pooled over all cycles.
     """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -82,13 +84,13 @@ def make_figure1(
         )
         axd["B"].fill_between(
             x,
-            H_mean_cycle[i] - H_std_cycle[i],
+            np.clip(H_mean_cycle[i] - H_std_cycle[i], 0.0, None),
             H_mean_cycle[i] + H_std_cycle[i],
             color=colors[i], alpha=0.15,
         )
     axd["B"].set_xlabel("STS cycle (%)")
     axd["B"].set_ylabel("Activation")
-    axd["B"].set_title("B. Synergy Activation over STS Cycle (mean +/- SD)")
+    axd["B"].set_title("B. Synergy Activation over STS Cycle (mean +/- SD, clipped at 0)")
     axd["B"].legend(loc="upper right", framealpha=0.9)
     axd["B"].grid(alpha=0.3)
 
@@ -105,11 +107,12 @@ def make_figure1(
         linewidth=2, markersize=8, label="Min per-muscle VAF",
     )
     axd["C"].axhline(0.90, ls=":", color="gray", alpha=0.7,
-                     label="Clark 2010 threshold (0.90)")
+                     label="0.90 reference line (Clark et al. 2010 apply it\n"
+                           "per muscle and per gait region)")
     axd["C"].axvline(chosen_k, ls=":", color="red", alpha=0.5)
     axd["C"].set_xlabel("Number of synergies (k)")
     axd["C"].set_ylabel("VAF")
-    axd["C"].set_title("C. Clark 2010 Dual-Criterion VAF")
+    axd["C"].set_title("C. Global and Minimum Per-Muscle VAF")
     axd["C"].set_ylim(0, 1.02)
     axd["C"].set_xticks(ks)
     axd["C"].legend(loc="lower right", fontsize=9)
@@ -137,7 +140,8 @@ def make_figure1(
     # group title, so stick one on the top-left D cell's top).
     axd["D0"].text(
         -0.18, 1.35,
-        "D. Reconstruction Examples  (cycle 0, 4 representative muscles)",
+        f"D. Reconstruction, cycle {example_cycle_idx}  "
+        f"(VAF pooled over {n_cycles} cycles)",
         transform=axd["D0"].transAxes,
         fontsize=11, fontweight="regular", ha="left",
     )
