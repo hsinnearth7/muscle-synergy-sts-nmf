@@ -12,7 +12,7 @@
 #
 # Run `src.preprocess.preprocess_emg` on one subject and (if available)
 # compare the resulting envelope against Gait120's own `ProcessedData.mat`
-# via RMSE. A small RMSE indicates our Clark 2010-aligned pipeline is
+# via RMSE. A small RMSE indicates our Clark 2010-adapted pipeline is
 # consistent with the provider's processing.
 
 # %%

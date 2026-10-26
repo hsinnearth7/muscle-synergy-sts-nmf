@@ -1,8 +1,8 @@
 """Day 5 pipeline driver: build the NMF input V matrix from 20 subjects.
 
 Reads all SXXX subject directories under the two downloaded Gait120 zips,
-extracts the STS cycle from each trial, applies the Clark 2010 aligned
-preprocessing pipeline, time-normalizes to 100 points, normalizes by MVC
+extracts the STS cycle from each trial, applies the preprocessing
+pipeline adapted from Clark 2010, time-normalizes to 100 points, normalizes by MVC
 (fallback: subject max), and stacks into the final V matrix.
 
 Outputs:

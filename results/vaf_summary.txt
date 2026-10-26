@@ -2,9 +2,16 @@ Subjects: 20
 Cycles  : 99
 V matrix: (12, 9900)
 
-Clark 2010 dual VAF criterion (page 3)
-  primary: smallest k with global VAF >= 0.90
-           AND min per-muscle VAF >= 0.90
+k-selection: this project's global-VAF rule, adapted from Clark 2010
+  primary : smallest k with global VAF >= 0.90
+            AND min per-muscle VAF >= 0.90
+  fallback: smallest k with global VAF >= 0.90 (used when the
+            per-muscle side is not met at any k)
+  Clark et al. (2010) set no global threshold; they required
+  VAF >= 90% for every muscle (whole cycle) and for each of six
+  gait regions (pooled across muscles), or an added module
+  improving the lowest of these by < 5%. The per-muscle test is
+  kept; the per-region test and the 5% clause are not applied.
 
 Chosen k          : 4
 Global VAF        : 0.9337

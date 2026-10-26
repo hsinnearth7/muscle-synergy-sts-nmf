@@ -1,6 +1,7 @@
 """Muscle synergy extraction from sit-to-stand EMG.
 
-Clark et al. (2010) aligned NMF pipeline on the Gait120 dataset.
+NMF pipeline adapted from Clark et al. (2010), applied to the Gait120
+dataset (20 healthy male adults, S001-S020).
 """
 
 __version__ = "0.1.0"

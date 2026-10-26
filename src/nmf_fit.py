@@ -1,4 +1,4 @@
-"""NMF driver with restart logic and Clark 2010 dual-criterion k-selection.
+"""NMF driver with restart logic and a k-selection rule adapted from Clark 2010.
 
 Restart policy in this module: 1 deterministic nndsvda + 49 random
 initializations, keeping the run with the lowest Frobenius
@@ -136,11 +136,15 @@ def select_k_clark_dual(
     global_thr: float = 0.90,
     per_muscle_thr: float = 0.90,
 ) -> int:
-    """Clark et al. (2010) dual VAF criterion for k selection.
+    """Project k-selection rule adapted from Clark et al. (2010).
 
-    Clark 2010 page 3: "If VAF was 90% for each of the eight muscles and
+    Clark 2010 p.846: "If VAF was 90% for each of the eight muscles and
     six regions, it was concluded that additional modules were not needed."
-    So both thresholds default to 0.90, matching the original paper.
+    Clark also stopped when one more module improved VAF by less than 5%,
+    and set no global-VAF threshold. This function simplifies that rule:
+    it applies 0.90 to per-muscle VAF pooled over the whole cycle (no
+    per-region test, no 5% clause) and adds a global-VAF threshold of
+    0.90 that is this project's own choice, not Clark's.
 
     Primary:  smallest k with global_vaf >= global_thr AND
               min(per_muscle_vaf) >= per_muscle_thr.

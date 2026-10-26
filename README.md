@@ -3,8 +3,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/)
 
-A Python implementation of the Clark et al. (2010, *J Neurophysiol*) NMF
-muscle synergy protocol, applied to the openly released Gait120 dataset
+A Python NMF muscle synergy pipeline adapted from Clark et al. (2010,
+*J Neurophysiol*), applied to the openly released Gait120 dataset
 (Boo et al., 2025, *Sci Data*) and focused specifically on sit-to-stand
 (STS) transitions.
 
@@ -14,8 +14,8 @@ muscle synergy protocol, applied to the openly released Gait120 dataset
 
 ## Motivation
 
-A self-study implementation of the Clark et al. (2010) muscle synergy
-protocol, done as preparation for computational research in Parkinson's
+A self-study implementation of a muscle synergy protocol adapted from
+Clark et al. (2010), done as preparation for computational research in Parkinson's
 disease (PD) rehabilitation. The pipeline focuses on sit-to-stand (STS)
 transitions, since STS is a clinically sensitive task for identifying
 motor impairment (Yang & An, 2019), and uses non-negative matrix
@@ -229,10 +229,16 @@ step 4 matches Clark exactly).
    protocol — Clark 2010 does not specify a restart count and cites
    *Lee and Seung 1999* + *Ting and Macpherson 2005* for the NNMF
    algorithm itself.
-8. Clark 2010 dual VAF criterion for k selection (global VAF ≥ 0.90 AND
-   per-muscle per region VAF ≥ 0.90). When the dual criterion is not
-   satisfied at any k in the sweep, the global-side fallback (smallest k
-   meeting global ≥ 0.90) is used and the per-muscle shortfall is
+8. k selection by this project's rule adapted from Clark 2010 (global
+   VAF ≥ 0.90 AND per-muscle VAF ≥ 0.90, each muscle over the whole
+   cycle). The per-muscle test matches Clark's. The rule departs from
+   Clark in two ways: Clark set no global threshold, and Clark also
+   required each of six gait regions, pooled across muscles, to reach
+   0.90, or accepted a model order beyond which one more module improved
+   the worst muscle or region by less than 5%; neither the region test
+   nor the 5% clause is applied here.
+   When the rule is not satisfied at any k in the sweep, the global-side
+   fallback (smallest k meeting global ≥ 0.90) is used and the per-muscle shortfall is
    documented as an open question
    (see [Open Methodological Questions](#open-methodological-questions)).
    VAF is computed using the uncentered formulation from
@@ -299,16 +305,16 @@ muscle-synergy-sts-nmf/
 |   |-- __init__.py
 |   |-- gait120.py            # trial loader and ref-id mapping
 |   |-- gait120_mcos.py       # minimal MATLAB MCOS / FileWrapper__ parser
-|   |-- preprocess.py         # Clark 2010 aligned EMG pipeline
+|   |-- preprocess.py         # EMG pipeline adapted from Clark 2010
 |   |-- segment.py            # STS cycle extraction + time normalization
 |   |-- normalize.py          # amplitude normalization helpers
 |   |-- nmf_fit.py            # NMF k=1..8 driver with restart logic
-|   |-- vaf.py                # global and per-muscle VAF (Clark 2010 dual)
+|   |-- vaf.py                # global and per-muscle VAF (uncentered)
 |   |-- align.py              # cross-subject synergy alignment (Hungarian)
 |   |-- visualize.py          # Figure 1 (4-panel composite)
 |-- scripts/
 |   |-- build_v_matrix.py     # preprocess + segment + MVC normalize
-|   |-- run_nmf.py            # NMF sweep + Clark 2010 dual criterion
+|   |-- run_nmf.py            # NMF sweep + global-VAF k selection
 |   |-- make_figure1.py       # render figures/figure1_main.png
 |   |-- probe_one.m           # MATLAB utility for manual dataset inspection
 |-- notebooks/                # .py files with `# %%` cell markers
@@ -342,7 +348,7 @@ conda activate synergy-sts
 
 # Run the pipeline end-to-end
 python scripts/build_v_matrix.py   # preprocess + segment + MVC normalize
-python scripts/run_nmf.py          # NMF sweep + Clark 2010 dual criterion
+python scripts/run_nmf.py          # NMF sweep + global-VAF k selection
 python scripts/make_figure1.py     # render figures/figure1_main.png
 
 # Run the test suite
@@ -371,8 +377,8 @@ from the humanities into computational biomechanics, with substantial help
 from generative-AI coding assistants (Claude, ChatGPT) used as a learning
 partner and pair programmer, alongside online tutorials and the published
 methods of Clark et al. (2010) and Yang & An (2019). The design decisions,
-the choice of methods (Clark 2010 protocol, dual VAF criterion, Hungarian
-alignment), and the interpretation of the results are the author's own;
+the choice of methods (Clark 2010-adapted protocol, global-VAF k
+selection, Hungarian alignment), and the interpretation of the results are the author's own;
 the implementation polish reflects AI tooling, and the author is still
 working hands-on to consolidate her understanding of every design choice.
 

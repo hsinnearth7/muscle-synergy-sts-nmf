@@ -8,10 +8,11 @@
 # ---
 
 # %% [markdown]
-# # 03. NMF Fit + Dual VAF (Day 6-7)
+# # 03. NMF Fit + VAF-based k selection (Day 6-7)
 #
-# Fit NMF for k = 1..8 with the restart policy, apply Clark 2010 dual
-# criterion, save W, H and VAF summary.
+# Fit NMF for k = 1..8 with the restart policy, apply this project's
+# global + per-muscle VAF rule (adapted from Clark 2010, not Clark's own
+# criterion), save W, H and VAF summary.
 
 # %%
 from pathlib import Path
@@ -51,7 +52,7 @@ print(f"V_matrix path: {V_path}  exists: {V_path.exists()}")
 #           f"err={r.err:.3f}  init={r.init}")
 
 # %% [markdown]
-# ## Select k via Clark 2010 dual criterion
+# ## Select k via the project's VAF rule (adapted from Clark 2010)
 
 # %%
 # chosen_k = select_k_clark_dual(results)
