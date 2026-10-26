@@ -23,6 +23,10 @@ Data layout discovered during Day 2 EDA (2026-04-11):
   ``cell{12}`` holding one ``(nrows, 1)`` float64 column per muscle.
 * EMG sampling rate (``EMGs_info.fs``) is 2000 Hz. Mocap rate is
   100 Hz, so EMG samples = mocap frames * 20.
+* ``EMGs_raw`` is cropped to the trial's ``TotalFrame`` window, which
+  does not always start at frame 1 (67 of the 99 S001-S020 STS trials
+  start at frames 7..145), so
+  ``TargetFrame`` must be offset by ``TotalFrame[0]``, not by 1.
 * Muscle channel order (cell[7] of each table):
   VastusLateralis, RectusFemoris, VastusMedialis, TibialisAnterior,
   BicepsFemoris, Semitendinosus, GastrocnemuisMedialis (sic),
@@ -61,7 +65,7 @@ class StsTrial:
     subject_id: str
     trial_idx: int                       # 1..5
     emg_raw: np.ndarray                  # (n_samples, 12)
-    total_frame: tuple                   # (start_mocap, end_mocap)
+    total_frame: tuple                   # (first, last) mocap frame of emg_raw
     target_frame: tuple                  # (cycle_start_mocap, cycle_end_mocap)
     mvc_raw: np.ndarray | None = None    # (n_samples_mvc, 12) per trial (optional)
 
@@ -71,24 +75,35 @@ class StsTrial:
 
     @property
     def cycle_samples(self) -> tuple:
-        """Return STS cycle [start_sample, end_sample] at EMG rate.
+        """Return STS cycle [start_sample, end_sample) at EMG rate.
 
-        MATLAB TargetFrame values are 1-based mocap frame indices, so
-        frame N corresponds to EMG samples ``[(N-1)*20 ... N*20)`` at the
-        2000 Hz / 100 Hz rate ratio. We convert to a half-open 0-based
-        slice ``[(start-1)*20, (end)*20)`` so the slice length matches
-        ``(end - start + 1)`` mocap frames worth of EMG samples.
+        ``TargetFrame`` and ``TotalFrame`` are absolute 1-based mocap
+        frames, but ``EMGs_raw`` is cropped to the ``TotalFrame`` window
+        (its length is ``(TotalFrame[1] - TotalFrame[0] + 1) * 20``), so
+        frame N maps to samples ``[(N - TotalFrame[0]) * 20, (N -
+        TotalFrame[0] + 1) * 20)``. The half-open slice covers frames
+        ``start..end`` inclusive. Same offset as ``src.walking``.
         """
         s, e = self.target_frame
-        start = max(0, (int(s) - 1) * EMG_TO_MOCAP)
-        end = int(e) * EMG_TO_MOCAP
-        return start, end
+        f0, f1 = self.total_frame
+        if not (f0 <= s < e <= f1):
+            raise ValueError(
+                f"[{self.subject_id} T{self.trial_idx}] TargetFrame {(s, e)} "
+                f"outside TotalFrame {self.total_frame}"
+            )
+        n_expected = (f1 - f0 + 1) * EMG_TO_MOCAP
+        if self.emg_raw.shape[0] != n_expected:
+            raise ValueError(
+                f"[{self.subject_id} T{self.trial_idx}] EMG length "
+                f"{self.emg_raw.shape[0]} does not match TotalFrame "
+                f"{self.total_frame} ({n_expected} samples); frame-offset "
+                f"assumption broken"
+            )
+        return (s - f0) * EMG_TO_MOCAP, (e - f0 + 1) * EMG_TO_MOCAP
 
     def cycle(self) -> np.ndarray:
         """Return the STS cycle slice of the raw EMG: (n_cycle_samples, 12)."""
         s, e = self.cycle_samples
-        s = max(0, s)
-        e = min(self.emg_raw.shape[0], e)
         return self.emg_raw[s:e, :]
 
     def slice_envelope(self, envelope: np.ndarray) -> np.ndarray:
@@ -104,8 +119,6 @@ class StsTrial:
                 f"{self.emg_raw.shape[0]}"
             )
         s, e = self.cycle_samples
-        s = max(0, s)
-        e = min(envelope.shape[0], e)
         return envelope[s:e, :]
 
 

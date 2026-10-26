@@ -13,32 +13,32 @@ k-selection: this project's global-VAF rule, adapted from Clark 2010
   improving the lowest of these by < 5%. The per-muscle test is
   kept; the per-region test and the 5% clause are not applied.
 
-Chosen k          : 4
-Global VAF        : 0.9337
-Min per-muscle VAF: 0.5954
-Frobenius err     : 9.4427
-Init              : nndsvda (seed=0)
+Chosen k          : 3
+Global VAF        : 0.9043
+Min per-muscle VAF: 0.2993
+Frobenius err     : 11.5538
+Init              : random (seed=31)
 
 Per-muscle VAF at chosen k:
-  VL  : 0.9927
-  RF  : 0.6181
-  VM  : 0.9991
-  TA  : 0.9958
-  BF  : 0.6833
-  ST  : 0.6570
-  GM  : 0.5954
-  GL  : 0.6449
-  SM  : 0.6681
-  SL  : 0.8121
-  PL  : 0.7827
-  PB  : 0.8168
+  VL  : 0.9909
+  RF  : 0.5681
+  VM  : 0.9984
+  TA  : 0.9865
+  BF  : 0.5397
+  ST  : 0.4585
+  GM  : 0.4775
+  GL  : 0.5632
+  SM  : 0.2993
+  SL  : 0.4949
+  PL  : 0.6592
+  PB  : 0.6537
 
 Sweep table (k | global VAF | min per-muscle VAF | Frob err):
-  k=1  0.7413  0.2704  18.6548
-  k=2  0.8347  0.2749  14.9108
-  k=3  0.8924  0.3052  12.0290
-  k=4  0.9337  0.5954  9.4427
-  k=5  0.9556  0.6255  7.7260
-  k=6  0.9714  0.6242  6.2027
-  k=7  0.9821  0.6654  4.9127
-  k=8  0.9875  0.6914  4.1059
+  k=1  0.7548  0.2832  18.4974
+  k=2  0.8495  0.2843  14.4906
+  k=3  0.9043  0.2993  11.5538
+  k=4  0.9411  0.5937  9.0650
+  k=5  0.9624  0.6199  7.2482
+  k=6  0.9766  0.6174  5.7173
+  k=7  0.9857  0.6730  4.4658
+  k=8  0.9902  0.6757  3.6979
