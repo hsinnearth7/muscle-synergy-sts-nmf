@@ -313,11 +313,13 @@ muscle-synergy-sts-nmf/
 |   |-- nmf_fit.py            # NMF k=1..8 driver with restart logic
 |   |-- vaf.py                # global and per-muscle VAF (uncentered)
 |   |-- align.py              # cross-subject synergy alignment (Hungarian)
+|   |-- sensitivity.py        # per-subject split, row scaling, VL/VM checks
 |   |-- visualize.py          # Figure 1 (4-panel composite)
 |-- scripts/
 |   |-- build_v_matrix.py     # preprocess + segment + MVC normalize
 |   |-- run_nmf.py            # NMF sweep + global-VAF k selection
 |   |-- make_figure1.py       # render figures/figure1_main.png
+|   |-- run_sensitivity.py    # per-subject + unit-variance sensitivity analyses
 |   |-- probe_one.m           # MATLAB utility for manual dataset inspection
 |-- notebooks/                # .py files with `# %%` cell markers
 |   |-- 01_eda.py
@@ -334,6 +336,7 @@ muscle-synergy-sts-nmf/
 |   |-- test_nmf_fit.py       # NMF fit and k-selection tests
 |   |-- test_vaf.py           # VAF computation tests
 |   |-- test_align.py         # synergy alignment tests
+|   |-- test_sensitivity.py   # sensitivity helper tests
 |-- results/
 |-- figures/
 ```
@@ -352,6 +355,7 @@ conda activate synergy-sts
 python scripts/build_v_matrix.py   # preprocess + segment + MVC normalize
 python scripts/run_nmf.py          # NMF sweep + global-VAF k selection
 python scripts/make_figure1.py     # render figures/figure1_main.png
+python scripts/run_sensitivity.py  # per-subject + unit-variance sensitivity (~4 min)
 
 # Run the test suite (tests that need the raw Gait120 files are
 # skipped when the folders are absent)
