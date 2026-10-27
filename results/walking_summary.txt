@@ -1,0 +1,354 @@
+Gait120 level walking vs Clark et al. (2010) - per-subject NMF on the right leg.
+NMF: nndsvda (seed 0) + 49 random restarts (seeds 1-49), lowest Frobenius error kept; deterministic.
+Strides: 185 from 20 subjects (per subject {5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 10: 15} -> n strides: n subjects).
+Stride duration median 1.040 [IQR 1.010, 1.080] range [0.950, 1.210] s; speed per subject median 1.273 [IQR 1.183, 1.343] range [1.073, 1.576] m/s.
+Strides starting or ending < 0.25 s from the EMG trial edge: 57/185.
+Marker events (% stride, mean +/- SD): left_to 11.1 +/- 1.9, left_hs 45.7 +/- 1.4, right_to 61.1 +/- 1.8
+Right toe-off, markers minus force plate (S011-S020 strides with a usable plate, n=50): median 0.55 %, MAE 3.90 %, |diff| > 5 %: 6
+MVC: max over trials of ProcessedData LevelWalking MVCs; max relative difference to the SitToStand-file MVCs used by the STS pipeline = 1.86e+00.
+
+=== peak_clark7: 20 subjects, muscles TA, SO, MG, VM, RF, LH, MH ===
+
+Selected k per subject:
+  k_clark_literal                  counts {3: 5, 4: 9, 5: 6}  {3: '25%', 4: '45%', 5: '30%'}  mean 4.05 +/- 0.76
+  k_clark_muscle_only              counts {2: 2, 3: 7, 4: 11}  {2: '10%', 3: '35%', 4: '55%'}  mean 3.45 +/- 0.69
+  k_repo_dual_rule                 counts {3: 3, 4: 12, 5: 4, 6: 1}  {3: '15%', 4: '60%', 5: '20%', 6: '5%'}  mean 4.15 +/- 0.75
+  min_k_all_muscles_regions_090    counts {3: 2, 4: 9, 5: 8, 6: 1}  {3: '10%', 4: '45%', 5: '40%', 6: '5%'}  mean 4.40 +/- 0.75
+  Clark-literal stopping reason: {'all>=thr': 17, 'gain<5%': 3}
+  subjects reaching every muscle AND region >= 0.90 at some k in sweep: 20/20
+
+VAF by k across subjects (median [IQR]):
+  k=1  global median 0.710 [IQR 0.682, 0.738] range [0.611, 0.784]
+       min muscle median 0.386 [IQR 0.297, 0.465] range [0.174, 0.527]
+       min region median 0.459 [IQR 0.416, 0.554] range [0.325, 0.646]
+  k=2  global median 0.886 [IQR 0.869, 0.901] range [0.799, 0.935]
+       min muscle median 0.722 [IQR 0.654, 0.770] range [0.501, 0.870]
+       min region median 0.683 [IQR 0.630, 0.720] range [0.445, 0.827]
+  k=3  global median 0.943 [IQR 0.933, 0.956] range [0.896, 0.971]
+       min muscle median 0.852 [IQR 0.789, 0.882] range [0.699, 0.929]
+       min region median 0.848 [IQR 0.823, 0.885] range [0.716, 0.938]
+  k=4  global median 0.971 [IQR 0.963, 0.983] range [0.956, 0.987]
+       min muscle median 0.934 [IQR 0.888, 0.954] range [0.771, 0.974]
+       min region median 0.945 [IQR 0.914, 0.962] range [0.817, 0.983]
+  k=5  global median 0.991 [IQR 0.986, 0.993] range [0.981, 0.995]
+       min muscle median 0.964 [IQR 0.941, 0.979] range [0.842, 0.985]
+       min region median 0.981 [IQR 0.969, 0.986] range [0.952, 0.990]
+  k=6  global median 0.996 [IQR 0.996, 0.997] range [0.994, 0.999]
+       min muscle median 0.984 [IQR 0.982, 0.987] range [0.971, 0.992]
+       min region median 0.992 [IQR 0.989, 0.995] range [0.983, 0.996]
+  k=7  global median 1.000 [IQR 1.000, 1.000] range [1.000, 1.000]
+       min muscle median 1.000 [IQR 1.000, 1.000] range [1.000, 1.000]
+       min region median 1.000 [IQR 1.000, 1.000] range [1.000, 1.000]
+
+Per-muscle VAF at k=4 across subjects (median [IQR]; # >= 0.90):
+  TA   0.998 [0.984, 0.999]  20/20
+  SO   0.983 [0.978, 0.989]  19/20
+  MG   0.984 [0.976, 0.986]  19/20
+  VM   0.955 [0.931, 0.978]  17/20
+  RF   0.985 [0.973, 0.992]  20/20
+  LH   0.965 [0.939, 0.983]  17/20
+  MH   0.978 [0.965, 0.987]  19/20
+Per-region VAF at k=4 (median [IQR]; # >= 0.90):
+  DS1  0.984 [0.975, 0.988]  20/20
+  SS1  0.968 [0.956, 0.981]  20/20
+  SS2  0.985 [0.974, 0.989]  20/20
+  DS2  0.972 [0.958, 0.982]  18/20
+  SW1  0.970 [0.954, 0.989]  18/20
+  SW2  0.970 [0.951, 0.983]  20/20
+
+k=4 modules matched to Clark C1-C4 (binary templates from Clark p.847 text):
+  C1 [GMED, VM, RF] Clark phase: early stance (weight acceptance)
+     cosine to template: median 0.883 [IQR 0.691, 0.945] range [0.350, 0.986]; inter-subject mean pairwise cosine 0.710
+     mean weights (col max=1): RF 0.81, VM 0.63, MH 0.21, TA 0.17
+     peak of mean activation: median 12.500 [IQR 8.000, 39.000] range [6.000, 100.000] % stride
+     activation share by region (median): DS1 0.26, SS1 0.28, SS2 0.09, DS2 0.10, SW1 0.11, SW2 0.11
+  C2 [SO, MG] Clark phase: late stance (propulsion, swing initiation)
+     cosine to template: median 0.974 [IQR 0.941, 0.985] range [0.646, 0.997]; inter-subject mean pairwise cosine 0.914
+     mean weights (col max=1): SO 0.91, MG 0.85, RF 0.18, MH 0.16
+     peak of mean activation: median 45.000 [IQR 43.000, 46.250] range [16.000, 74.000] % stride
+     activation share by region (median): DS1 0.02, SS1 0.16, SS2 0.40, DS2 0.27, SW1 0.03, SW2 0.03
+  C3 [TA, RF] Clark phase: around heel strike and early swing (dorsiflexion)
+     cosine to template: median 0.830 [IQR 0.778, 0.883] range [0.505, 0.965]; inter-subject mean pairwise cosine 0.846
+     mean weights (col max=1): TA 0.93, RF 0.36, VM 0.18, LH 0.11
+     peak of mean activation: median 50.500 [IQR 7.750, 74.000] range [3.000, 80.000] % stride
+     activation share by region (median): DS1 0.22, SS1 0.13, SS2 0.05, DS2 0.05, SW1 0.32, SW2 0.19
+  C4 [MH, LH] Clark phase: late swing and early stance (hamstrings)
+     cosine to template: median 0.921 [IQR 0.841, 0.956] range [0.638, 0.991]; inter-subject mean pairwise cosine 0.869
+     mean weights (col max=1): MH 0.90, LH 0.79, VM 0.33, RF 0.19
+     peak of mean activation: median 9.500 [IQR 1.750, 95.750] range [0.000, 100.000] % stride
+     activation share by region (median): DS1 0.28, SS1 0.15, SS2 0.07, DS2 0.07, SW1 0.05, SW2 0.34
+
+POOLED (20 subjects concatenated, secondary): k_clark_literal=3 (gain<5%), k_clark_muscle_only=3, k_repo_dual_rule=5, min k all muscles+regions>=0.90=5
+  k=1 global 0.6811  min muscle 0.3981  min region 0.5268
+  k=2 global 0.8457  min muscle 0.7847  min region 0.6830
+  k=3 global 0.9084  min muscle 0.8287  min region 0.8339
+  k=4 global 0.9481  min muscle 0.8683  min region 0.9319
+  k=5 global 0.9708  min muscle 0.9295  min region 0.9574
+  k=6 global 0.9866  min muscle 0.9325  min region 0.9835
+  k=7 global 0.9999  min muscle 0.9999  min region 0.9999
+  pooled k=4 cosine to C1..C4: 0.968 0.992 0.793 0.965
+
+=== peak_all12: 20 subjects, muscles VL, RF, VM, TA, BF, ST, GM, GL, SM, SL, PL, PB ===
+
+Selected k per subject:
+  k_clark_literal                  counts {1: 1, 2: 6, 3: 2, 4: 5, 5: 6}  {1: '5%', 2: '30%', 3: '10%', 4: '25%', 5: '30%'}  mean 3.45 +/- 1.36
+  k_clark_muscle_only              counts {1: 2, 2: 7, 3: 5, 4: 4, 5: 2}  {1: '10%', 2: '35%', 3: '25%', 4: '20%', 5: '10%'}  mean 2.85 +/- 1.18
+  k_repo_dual_rule                 counts {3: 3, 4: 3, 5: 8, 6: 5, 7: 1}  {3: '15%', 4: '15%', 5: '40%', 6: '25%', 7: '5%'}  mean 4.90 +/- 1.12
+  min_k_all_muscles_regions_090    counts {4: 3, 5: 9, 6: 6, 7: 1}  {4: '15%', 5: '45%', 6: '30%', 7: '5%'}  mean 5.26 +/- 0.81
+  Clark-literal stopping reason: {'gain<5%': 11, 'all>=thr': 8, 'k_max': 1}
+  subjects reaching every muscle AND region >= 0.90 at some k in sweep: 19/20
+
+VAF by k across subjects (median [IQR]):
+  k=1  global median 0.674 [IQR 0.658, 0.695] range [0.615, 0.737]
+       min muscle median 0.475 [IQR 0.400, 0.506] range [0.319, 0.585]
+       min region median 0.510 [IQR 0.497, 0.566] range [0.425, 0.629]
+  k=2  global median 0.885 [IQR 0.867, 0.898] range [0.829, 0.931]
+       min muscle median 0.667 [IQR 0.620, 0.734] range [0.480, 0.843]
+       min region median 0.646 [IQR 0.595, 0.713] range [0.528, 0.774]
+  k=3  global median 0.926 [IQR 0.917, 0.942] range [0.899, 0.961]
+       min muscle median 0.751 [IQR 0.693, 0.844] range [0.628, 0.922]
+       min region median 0.821 [IQR 0.774, 0.869] range [0.642, 0.900]
+  k=4  global median 0.954 [IQR 0.947, 0.961] range [0.939, 0.976]
+       min muscle median 0.877 [IQR 0.813, 0.900] range [0.652, 0.938]
+       min region median 0.914 [IQR 0.876, 0.927] range [0.764, 0.958]
+  k=5  global median 0.973 [IQR 0.968, 0.978] range [0.963, 0.984]
+       min muscle median 0.921 [IQR 0.876, 0.932] range [0.785, 0.961]
+       min region median 0.953 [IQR 0.938, 0.962] range [0.895, 0.975]
+  k=6  global median 0.985 [IQR 0.982, 0.986] range [0.978, 0.992]
+       min muscle median 0.944 [IQR 0.930, 0.963] range [0.822, 0.979]
+       min region median 0.977 [IQR 0.970, 0.982] range [0.958, 0.987]
+  k=7  global median 0.990 [IQR 0.988, 0.991] range [0.984, 0.994]
+       min muscle median 0.968 [IQR 0.943, 0.978] range [0.840, 0.985]
+       min region median 0.985 [IQR 0.980, 0.987] range [0.966, 0.990]
+  k=8  global median 0.993 [IQR 0.993, 0.994] range [0.990, 0.996]
+       min muscle median 0.981 [IQR 0.966, 0.984] range [0.887, 0.988]
+       min region median 0.990 [IQR 0.989, 0.992] range [0.985, 0.994]
+
+Per-muscle VAF at k=4 across subjects (median [IQR]; # >= 0.90):
+  VL   0.959 [0.927, 0.976]  18/20
+  RF   0.968 [0.949, 0.975]  16/20
+  VM   0.965 [0.943, 0.977]  20/20
+  TA   0.982 [0.958, 0.994]  18/20
+  BF   0.948 [0.922, 0.961]  17/20
+  ST   0.968 [0.914, 0.976]  17/20
+  GM   0.960 [0.940, 0.969]  18/20
+  GL   0.951 [0.926, 0.967]  18/20
+  SM   0.964 [0.945, 0.977]  18/20
+  SL   0.971 [0.960, 0.987]  20/20
+  PL   0.960 [0.936, 0.980]  19/20
+  PB   0.961 [0.931, 0.971]  17/20
+Per-region VAF at k=4 (median [IQR]; # >= 0.90):
+  DS1  0.973 [0.964, 0.978]  20/20
+  SS1  0.935 [0.931, 0.956]  19/20
+  SS2  0.965 [0.954, 0.973]  20/20
+  DS2  0.962 [0.948, 0.973]  19/20
+  SW1  0.949 [0.885, 0.973]  13/20
+  SW2  0.953 [0.925, 0.966]  18/20
+
+k=4 modules matched to Clark C1-C4 (binary templates from Clark p.847 text):
+  C1 [GMED, VM, RF] Clark phase: early stance (weight acceptance)
+     cosine to template: median 0.677 [IQR 0.456, 0.752] range [0.003, 0.834]; inter-subject mean pairwise cosine 0.645
+     mean weights (col max=1): VL 0.72, VM 0.66, RF 0.62, PB 0.27
+     peak of mean activation: median 14.000 [IQR 9.750, 43.750] range [4.000, 77.000] % stride
+     activation share by region (median): DS1 0.24, SS1 0.32, SS2 0.10, DS2 0.07, SW1 0.06, SW2 0.08
+  C2 [SO, MG] Clark phase: late stance (propulsion, swing initiation)
+     cosine to template: median 0.730 [IQR 0.690, 0.822] range [0.550, 0.922]; inter-subject mean pairwise cosine 0.891
+     mean weights (col max=1): GM 0.85, SL 0.81, SM 0.81, GL 0.76
+     peak of mean activation: median 45.000 [IQR 43.250, 47.250] range [25.000, 75.000] % stride
+     activation share by region (median): DS1 0.02, SS1 0.12, SS2 0.43, DS2 0.29, SW1 0.04, SW2 0.03
+  C3 [TA, RF] Clark phase: around heel strike and early swing (dorsiflexion)
+     cosine to template: median 0.828 [IQR 0.715, 0.865] range [0.580, 0.969]; inter-subject mean pairwise cosine 0.790
+     mean weights (col max=1): TA 0.91, RF 0.48, PB 0.24, VM 0.17
+     peak of mean activation: median 68.500 [IQR 8.750, 75.250] range [4.000, 100.000] % stride
+     activation share by region (median): DS1 0.21, SS1 0.13, SS2 0.05, DS2 0.06, SW1 0.32, SW2 0.19
+  C4 [MH, LH] Clark phase: late swing and early stance (hamstrings)
+     cosine to template: median 0.831 [IQR 0.759, 0.932] range [0.084, 0.985]; inter-subject mean pairwise cosine 0.756
+     mean weights (col max=1): ST 0.88, BF 0.74, VM 0.31, VL 0.30
+     peak of mean activation: median 38.500 [IQR 3.000, 95.250] range [0.000, 100.000] % stride
+     activation share by region (median): DS1 0.26, SS1 0.15, SS2 0.08, DS2 0.06, SW1 0.05, SW2 0.32
+
+POOLED (20 subjects concatenated, secondary): k_clark_literal=5 (all>=thr), k_clark_muscle_only=5, k_repo_dual_rule=5, min k all muscles+regions>=0.90=5
+  k=1 global 0.6486  min muscle 0.5677  min region 0.5394
+  k=2 global 0.8429  min muscle 0.7666  min region 0.6779
+  k=3 global 0.8823  min muscle 0.8103  min region 0.7821
+  k=4 global 0.9125  min muscle 0.8657  min region 0.8862
+  k=5 global 0.9376  min muscle 0.9020  min region 0.9142
+  k=6 global 0.9548  min muscle 0.9155  min region 0.9361
+  k=7 global 0.9650  min muscle 0.9162  min region 0.9543
+  k=8 global 0.9741  min muscle 0.9329  min region 0.9686
+  pooled k=4 cosine to C1..C4: 0.798 0.739 0.842 0.954
+
+=== mvc_clark7: 20 subjects, muscles TA, SO, MG, VM, RF, LH, MH ===
+
+Selected k per subject:
+  k_clark_literal                  counts {2: 6, 3: 4, 4: 7, 5: 3}  {2: '30%', 3: '20%', 4: '35%', 5: '15%'}  mean 3.35 +/- 1.09
+  k_clark_muscle_only              counts {2: 8, 3: 4, 4: 6, 5: 2}  {2: '40%', 3: '20%', 4: '30%', 5: '10%'}  mean 3.10 +/- 1.07
+  k_repo_dual_rule                 counts {2: 1, 3: 1, 4: 3, 5: 5, 6: 8, 7: 2}  {2: '5%', 3: '5%', 4: '15%', 5: '25%', 6: '40%', 7: '10%'}  mean 5.20 +/- 1.28
+  min_k_all_muscles_regions_090    counts {3: 1, 4: 3, 5: 5, 6: 8, 7: 2}  {3: '5%', 4: '15%', 5: '25%', 6: '40%', 7: '10%'}  mean 5.37 +/- 1.07
+  Clark-literal stopping reason: {'gain<5%': 14, 'all>=thr': 4, 'k_max': 2}
+  subjects reaching every muscle AND region >= 0.90 at some k in sweep: 19/20
+
+VAF by k across subjects (median [IQR]):
+  k=1  global median 0.705 [IQR 0.672, 0.804] range [0.621, 0.892]
+       min muscle median 0.241 [IQR 0.175, 0.393] range [0.110, 0.515]
+       min region median 0.307 [IQR 0.228, 0.410] range [0.142, 0.550]
+  k=2  global median 0.939 [IQR 0.912, 0.965] range [0.875, 0.983]
+       min muscle median 0.658 [IQR 0.565, 0.718] range [0.179, 0.845]
+       min region median 0.738 [IQR 0.595, 0.842] range [0.379, 0.917]
+  k=3  global median 0.980 [IQR 0.972, 0.985] range [0.958, 0.996]
+       min muscle median 0.727 [IQR 0.656, 0.835] range [0.577, 0.914]
+       min region median 0.939 [IQR 0.859, 0.958] range [0.758, 0.972]
+  k=4  global median 0.992 [IQR 0.989, 0.995] range [0.981, 0.999]
+       min muscle median 0.812 [IQR 0.761, 0.882] range [0.607, 0.955]
+       min region median 0.979 [IQR 0.961, 0.986] range [0.877, 0.996]
+  k=5  global median 0.998 [IQR 0.996, 0.999] range [0.992, 1.000]
+       min muscle median 0.894 [IQR 0.782, 0.914] range [0.621, 0.963]
+       min region median 0.992 [IQR 0.987, 0.996] range [0.945, 0.998]
+  k=6  global median 1.000 [IQR 0.999, 1.000] range [0.997, 1.000]
+       min muscle median 0.948 [IQR 0.914, 0.965] range [0.621, 0.990]
+       min region median 0.999 [IQR 0.997, 0.999] range [0.983, 1.000]
+  k=7  global median 1.000 [IQR 1.000, 1.000] range [1.000, 1.000]
+       min muscle median 0.998 [IQR 0.985, 1.000] range [0.622, 1.000]
+       min region median 1.000 [IQR 1.000, 1.000] range [0.997, 1.000]
+
+Per-muscle VAF at k=4 across subjects (median [IQR]; # >= 0.90):
+  TA   1.000 [0.999, 1.000]  20/20
+  SO   0.999 [0.993, 1.000]  20/20
+  MG   0.999 [0.992, 1.000]  20/20
+  VM   0.964 [0.867, 0.995]  14/20
+  RF   0.868 [0.799, 0.919]  6/20
+  LH   0.961 [0.914, 0.984]  16/20
+  MH   0.942 [0.898, 0.977]  14/20
+Per-region VAF at k=4 (median [IQR]; # >= 0.90):
+  DS1  0.991 [0.984, 0.996]  20/20
+  SS1  0.989 [0.980, 0.992]  20/20
+  SS2  0.996 [0.993, 0.999]  20/20
+  DS2  0.996 [0.984, 0.998]  20/20
+  SW1  0.993 [0.986, 0.997]  19/20
+  SW2  0.988 [0.975, 0.994]  20/20
+
+k=4 modules matched to Clark C1-C4 (binary templates from Clark p.847 text):
+  C1 [GMED, VM, RF] Clark phase: early stance (weight acceptance)
+     cosine to template: median 0.422 [IQR 0.085, 0.671] range [0.000, 0.833]; inter-subject mean pairwise cosine 0.389
+     mean weights (col max=1): VM 0.46, SO 0.44, RF 0.19, MG 0.18
+     peak of mean activation: median 21.000 [IQR 9.750, 49.250] range [3.000, 98.000] % stride
+     activation share by region (median): DS1 0.10, SS1 0.28, SS2 0.12, DS2 0.12, SW1 0.06, SW2 0.09
+  C2 [SO, MG] Clark phase: late stance (propulsion, swing initiation)
+     cosine to template: median 0.951 [IQR 0.876, 0.979] range [0.713, 0.998]; inter-subject mean pairwise cosine 0.824
+     mean weights (col max=1): SO 0.77, MG 0.71, TA 0.03, MH 0.03
+     peak of mean activation: median 45.000 [IQR 42.000, 46.000] range [10.000, 73.000] % stride
+     activation share by region (median): DS1 0.02, SS1 0.17, SS2 0.42, DS2 0.26, SW1 0.04, SW2 0.03
+  C3 [TA, RF] Clark phase: around heel strike and early swing (dorsiflexion)
+     cosine to template: median 0.739 [IQR 0.717, 0.749] range [0.701, 0.802]; inter-subject mean pairwise cosine 0.968
+     mean weights (col max=1): TA 1.00, VM 0.12, RF 0.08, LH 0.07
+     peak of mean activation: median 22.500 [IQR 7.000, 74.500] range [4.000, 80.000] % stride
+     activation share by region (median): DS1 0.24, SS1 0.13, SS2 0.06, DS2 0.04, SW1 0.30, SW2 0.21
+  C4 [MH, LH] Clark phase: late swing and early stance (hamstrings)
+     cosine to template: median 0.838 [IQR 0.672, 0.926] range [0.051, 0.996]; inter-subject mean pairwise cosine 0.579
+     mean weights (col max=1): MH 0.62, LH 0.60, VM 0.25, MG 0.15
+     peak of mean activation: median 35.000 [IQR 5.750, 94.250] range [0.000, 100.000] % stride
+     activation share by region (median): DS1 0.26, SS1 0.17, SS2 0.12, DS2 0.07, SW1 0.04, SW2 0.27
+
+POOLED (20 subjects concatenated, secondary): k_clark_literal=2 (gain<5%), k_clark_muscle_only=2, k_repo_dual_rule=7, min k all muscles+regions>=0.90=7
+  k=1 global 0.6292  min muscle 0.2144  min region 0.2554
+  k=2 global 0.8118  min muscle 0.4749  min region 0.6780
+  k=3 global 0.9153  min muscle 0.4806  min region 0.6998
+  k=4 global 0.9539  min muscle 0.4877  min region 0.8671
+  k=5 global 0.9786  min muscle 0.5256  min region 0.9298
+  k=6 global 0.9962  min muscle 0.5269  min region 0.9760
+  k=7 global 1.0000  min muscle 0.9999  min region 0.9999
+  pooled k=4 cosine to C1..C4: 0.042 0.715 0.740 0.916
+
+=== mvc_all12: 20 subjects, muscles VL, RF, VM, TA, BF, ST, GM, GL, SM, SL, PL, PB ===
+
+Selected k per subject:
+  k_clark_literal                  counts {1: 1, 2: 10, 3: 5, 4: 3, 5: 1}  {1: '5%', 2: '50%', 3: '25%', 4: '15%', 5: '5%'}  mean 2.65 +/- 0.99
+  k_clark_muscle_only              counts {1: 1, 2: 11, 3: 4, 4: 3, 5: 1}  {1: '5%', 2: '55%', 3: '20%', 4: '15%', 5: '5%'}  mean 2.60 +/- 0.99
+  k_repo_dual_rule                 counts {1: 1, 2: 7, 3: 1, 4: 1, 5: 1, 6: 2, 7: 4, 8: 3}  {1: '5%', 2: '35%', 3: '5%', 4: '5%', 5: '5%', 6: '10%', 7: '20%', 8: '15%'}  mean 4.55 +/- 2.56
+  min_k_all_muscles_regions_090    counts {4: 1, 5: 1, 6: 2, 7: 4, 8: 3}  {4: '5%', 5: '5%', 6: '10%', 7: '20%', 8: '15%'}  mean 6.64 +/- 1.29
+  Clark-literal stopping reason: {'gain<5%': 19, 'k_max': 1}
+  subjects reaching every muscle AND region >= 0.90 at some k in sweep: 11/20
+
+VAF by k across subjects (median [IQR]):
+  k=1  global median 0.761 [IQR 0.730, 0.859] range [0.590, 0.907]
+       min muscle median 0.168 [IQR 0.135, 0.223] range [0.096, 0.531]
+       min region median 0.317 [IQR 0.272, 0.452] range [0.181, 0.600]
+  k=2  global median 0.928 [IQR 0.899, 0.952] range [0.797, 0.982]
+       min muscle median 0.609 [IQR 0.502, 0.711] range [0.226, 0.800]
+       min region median 0.765 [IQR 0.602, 0.816] range [0.391, 0.863]
+  k=3  global median 0.963 [IQR 0.953, 0.973] range [0.886, 0.989]
+       min muscle median 0.677 [IQR 0.603, 0.750] range [0.367, 0.854]
+       min region median 0.861 [IQR 0.826, 0.881] range [0.462, 0.934]
+  k=4  global median 0.978 [IQR 0.972, 0.984] range [0.952, 0.995]
+       min muscle median 0.757 [IQR 0.641, 0.847] range [0.572, 0.935]
+       min region median 0.931 [IQR 0.912, 0.953] range [0.812, 0.971]
+  k=5  global median 0.986 [IQR 0.983, 0.991] range [0.976, 0.996]
+       min muscle median 0.795 [IQR 0.640, 0.888] range [0.592, 0.934]
+       min region median 0.952 [IQR 0.937, 0.972] range [0.886, 0.983]
+  k=6  global median 0.991 [IQR 0.990, 0.995] range [0.986, 0.998]
+       min muscle median 0.880 [IQR 0.790, 0.895] range [0.620, 0.940]
+       min region median 0.977 [IQR 0.972, 0.984] range [0.938, 0.990]
+  k=7  global median 0.995 [IQR 0.993, 0.997] range [0.991, 0.999]
+       min muscle median 0.892 [IQR 0.793, 0.920] range [0.623, 0.963]
+       min region median 0.988 [IQR 0.984, 0.991] range [0.961, 0.994]
+  k=8  global median 0.997 [IQR 0.996, 0.998] range [0.994, 1.000]
+       min muscle median 0.904 [IQR 0.875, 0.941] range [0.649, 0.964]
+       min region median 0.990 [IQR 0.988, 0.994] range [0.969, 0.997]
+
+Per-muscle VAF at k=4 across subjects (median [IQR]; # >= 0.90):
+  VL   0.944 [0.830, 0.972]  13/20
+  RF   0.864 [0.776, 0.918]  6/20
+  VM   0.944 [0.900, 0.963]  15/20
+  TA   0.989 [0.956, 0.998]  17/20
+  BF   0.906 [0.773, 0.955]  11/20
+  ST   0.889 [0.801, 0.920]  8/20
+  GM   0.976 [0.958, 0.993]  20/20
+  GL   0.952 [0.931, 0.972]  17/20
+  SM   0.979 [0.968, 0.985]  19/20
+  SL   0.984 [0.976, 0.990]  20/20
+  PL   0.987 [0.982, 0.993]  19/20
+  PB   0.981 [0.963, 0.988]  19/20
+Per-region VAF at k=4 (median [IQR]; # >= 0.90):
+  DS1  0.976 [0.963, 0.982]  20/20
+  SS1  0.963 [0.941, 0.968]  19/20
+  SS2  0.981 [0.977, 0.988]  20/20
+  DS2  0.982 [0.976, 0.990]  20/20
+  SW1  0.958 [0.926, 0.972]  16/20
+  SW2  0.961 [0.935, 0.972]  18/20
+
+k=4 modules matched to Clark C1-C4 (binary templates from Clark p.847 text):
+  C1 [GMED, VM, RF] Clark phase: early stance (weight acceptance)
+     cosine to template: median 0.180 [IQR 0.023, 0.345] range [0.005, 0.710]; inter-subject mean pairwise cosine 0.488
+     mean weights (col max=1): PL 0.47, PB 0.47, VL 0.44, VM 0.36
+     peak of mean activation: median 29.000 [IQR 9.750, 48.500] range [5.000, 77.000] % stride
+     activation share by region (median): DS1 0.08, SS1 0.24, SS2 0.14, DS2 0.16, SW1 0.06, SW2 0.08
+  C2 [SO, MG] Clark phase: late stance (propulsion, swing initiation)
+     cosine to template: median 0.813 [IQR 0.717, 0.880] range [0.543, 0.962]; inter-subject mean pairwise cosine 0.798
+     mean weights (col max=1): GM 0.80, SL 0.60, SM 0.59, GL 0.50
+     peak of mean activation: median 45.000 [IQR 41.500, 46.250] range [12.000, 73.000] % stride
+     activation share by region (median): DS1 0.01, SS1 0.20, SS2 0.44, DS2 0.25, SW1 0.03, SW2 0.03
+  C3 [TA, RF] Clark phase: around heel strike and early swing (dorsiflexion)
+     cosine to template: median 0.683 [IQR 0.573, 0.713] range [0.014, 0.782]; inter-subject mean pairwise cosine 0.665
+     mean weights (col max=1): TA 0.82, PL 0.32, PB 0.23, VL 0.17
+     peak of mean activation: median 41.000 [IQR 8.750, 74.250] range [4.000, 80.000] % stride
+     activation share by region (median): DS1 0.22, SS1 0.13, SS2 0.05, DS2 0.05, SW1 0.27, SW2 0.19
+  C4 [MH, LH] Clark phase: late swing and early stance (hamstrings)
+     cosine to template: median 0.569 [IQR 0.059, 0.759] range [0.016, 0.939]; inter-subject mean pairwise cosine 0.472
+     mean weights (col max=1): PB 0.50, BF 0.44, PL 0.39, ST 0.39
+     peak of mean activation: median 49.500 [IQR 26.250, 96.250] range [0.000, 100.000] % stride
+     activation share by region (median): DS1 0.16, SS1 0.12, SS2 0.14, DS2 0.11, SW1 0.07, SW2 0.22
+
+POOLED (20 subjects concatenated, secondary): k_clark_literal=1 (gain<5%), k_clark_muscle_only=1, k_repo_dual_rule=4, min k all muscles+regions>=0.90=nan
+  k=1 global 0.6394  min muscle 0.1654  min region 0.3202
+  k=2 global 0.7729  min muscle 0.1703  min region 0.3815
+  k=3 global 0.8631  min muscle 0.4901  min region 0.7043
+  k=4 global 0.9030  min muscle 0.5016  min region 0.7291
+  k=5 global 0.9295  min muscle 0.5018  min region 0.7403
+  k=6 global 0.9516  min muscle 0.4957  min region 0.7915
+  k=7 global 0.9653  min muscle 0.5176  min region 0.9096
+  k=8 global 0.9751  min muscle 0.5190  min region 0.9181
+  pooled k=4 cosine to C1..C4: 0.020 0.754 0.549 0.000
+
+Clark 2010 controls for reference (p.847): 3.6 +/- 0.6 (R) / 3.7 +/- 0.7 (L) modules; % of 40 legs {1: 0.0, 2: 2.5, 3: 37.5, 4: 55.0, 5: 5.0}
+
+Runtime: 1055 s

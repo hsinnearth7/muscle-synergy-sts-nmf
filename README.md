@@ -315,11 +315,16 @@ muscle-synergy-sts-nmf/
 |   |-- align.py              # cross-subject synergy alignment (Hungarian)
 |   |-- sensitivity.py        # per-subject split, row scaling, VL/VM checks
 |   |-- visualize.py          # Figure 1 (4-panel composite)
+|   |-- walking.py            # level-walking loader, stride slicing, Clark muscle map
+|   |-- walking_events.py     # marker-based gait events and Clark regions
+|   |-- walking_analysis.py   # region VAF, Clark k rule, C1-C4 template matching
+|   |-- walking_figure.py     # walking validation figure (4 panels)
 |-- scripts/
 |   |-- build_v_matrix.py     # preprocess + segment + MVC normalize
 |   |-- run_nmf.py            # NMF sweep + global-VAF k selection
 |   |-- make_figure1.py       # render figures/figure1_main.png
 |   |-- run_sensitivity.py    # per-subject + unit-variance sensitivity analyses
+|   |-- run_walking.py        # level-walking validation against Clark 2010
 |   |-- probe_one.m           # MATLAB utility for manual dataset inspection
 |-- notebooks/                # .py files with `# %%` cell markers
 |   |-- 01_eda.py
@@ -337,6 +342,7 @@ muscle-synergy-sts-nmf/
 |   |-- test_vaf.py           # VAF computation tests
 |   |-- test_align.py         # synergy alignment tests
 |   |-- test_sensitivity.py   # sensitivity helper tests
+|   |-- test_walking.py       # walking validation tests
 |-- results/
 |-- figures/
 ```
@@ -357,6 +363,7 @@ python scripts/run_nmf.py          # NMF sweep + global-VAF k selection
 python scripts/make_figure1.py     # render figures/figure1_main.png
 python scripts/run_sensitivity.py  # per-subject + unit-variance sensitivity (~4 min)
 python scripts/run_sensitivity.py --k-report 3  # same, summaries at k = 3 (*_k3 files)
+python scripts/run_walking.py      # level-walking validation (~18 min)
 
 # Run the test suite (tests that need the raw Gait120 files are
 # skipped when the folders are absent)
