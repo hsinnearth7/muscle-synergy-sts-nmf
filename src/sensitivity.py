@@ -16,6 +16,19 @@ from .nmf_fit import NMFResult
 from .vaf import global_vaf, per_muscle_vaf
 
 CLARK_IMPROVEMENT_THR = 0.05  # Clark 2010: stop when an added module improves VAF < 5%
+DEFAULT_REPORT_K = 4  # fixed order of the original sensitivity outputs
+
+
+def report_suffix(k: int) -> str:
+    """File-name suffix for sensitivity outputs reported at fixed order k.
+
+    k = 4 keeps the original, unsuffixed file names; any other k is
+    written alongside them (e.g. ``sensitivity_per_subject_k3.txt``).
+    """
+    if k < 1:
+        raise ValueError(f"k must be >= 1, got {k}")
+    return "" if k == DEFAULT_REPORT_K else f"_k{k}"
+
 
 def split_by_subject(
     V: np.ndarray,

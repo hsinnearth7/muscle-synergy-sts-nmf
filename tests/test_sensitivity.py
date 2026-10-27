@@ -7,6 +7,7 @@ from src.nmf_fit import NMFResult
 from src.sensitivity import (
     clark_improvement_k,
     component_cosines,
+    report_suffix,
     dominant_component,
     rescaled_metrics,
     row_scale_factors,
@@ -129,3 +130,14 @@ class TestClarkImprovement:
     def test_k1_when_second_module_adds_little(self):
         assert clark_improvement_k({1: 0.27, 2: 0.275, 3: 0.31}) == 1
 
+
+class TestReportSuffix:
+    def test_default_k4_keeps_original_file_names(self):
+        assert report_suffix(4) == ""
+
+    def test_other_k_gets_suffix(self):
+        assert report_suffix(3) == "_k3"
+
+    def test_invalid_k_raises(self):
+        with pytest.raises(ValueError):
+            report_suffix(0)

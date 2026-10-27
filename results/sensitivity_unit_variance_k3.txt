@@ -1,0 +1,68 @@
+Unit-scaling sensitivity on pooled V (12, 9900). NMF: nndsvda (seed 0) + 49 random restarts (seeds 1-49), lowest Frobenius error kept; deterministic.
+Rows scaled before NMF; W mapped back (W*scale); VAF evaluated in ORIGINAL amplitude space.
+Component matching: Hungarian on cosine of W columns vs original pooled k=3 W (results/nmf_k1_to_8.pkl).
+
+[std] scale factors: VL=0.1334 RF=0.0726 VM=0.1563 TA=0.1287 BF=0.0488 ST=0.0329 GM=0.0151 GL=0.0152 SM=0.0361 SL=0.0319 PL=0.0392 PB=0.0538
+[std] k | global VAF (orig space) | global VAF (scaled space) | min per-muscle
+  k=1  0.6362  0.6579  0.4104
+  k=2  0.7726  0.7362  0.6009
+  k=3  0.8362  0.7995  0.6606
+  k=4  0.8442  0.8494  0.6938
+  k=5  0.8617  0.8839  0.8018
+  k=6  0.8639  0.9080  0.8004
+  k=7  0.8929  0.9284  0.8615
+  k=8  0.9247  0.9462  0.8820
+[std] per-muscle VAF at k=3 (same in scaled and original space):
+  VL:0.843  RF:0.734  VM:0.859  TA:0.842  BF:0.730  ST:0.712  GM:0.729  GL:0.795  SM:0.661  SL:0.881  PL:0.901  PB:0.854
+[std] # muscles >= 0.90 at k=3: 1/12; dual-rule k on scaled-space VAF: 6
+[std] cosine of matched components vs original pooled W (reference order): 0.964 0.782 0.608
+[std] dominant component per muscle (new index): VL:2 RF:2 VM:2 TA:0 BF:1 ST:1 GM:1 GL:1 SM:1 SL:1 PL:0 PB:0
+[std] VL/VM separated at k=3: False
+[std] W at k=3 in original units, columns ordered to match the reference, each column normalized to sum 1:
+  muscle  C0     C1     C2   
+  VL     0.031  0.293  0.142
+  RF     0.009  0.141  0.000
+  VM     0.077  0.337  0.152
+  TA     0.372  0.123  0.000
+  BF     0.000  0.056  0.144
+  ST     0.000  0.030  0.110
+  GM     0.024  0.007  0.048
+  GL     0.036  0.009  0.048
+  SM     0.043  0.000  0.109
+  SL     0.055  0.002  0.133
+  PL     0.154  0.001  0.054
+  PB     0.199  0.001  0.059
+
+[rms] scale factors: VL=0.1874 RF=0.0844 VM=0.2199 TA=0.1703 BF=0.0673 ST=0.0464 GM=0.0232 GL=0.0259 SM=0.0461 SL=0.0498 PL=0.0577 PB=0.0743
+[rms] k | global VAF (orig space) | global VAF (scaled space) | min per-muscle
+  k=1  0.6534  0.6414  0.4400
+  k=2  0.7648  0.7308  0.6150
+  k=3  0.8269  0.7976  0.6678
+  k=4  0.8403  0.8490  0.7801
+  k=5  0.8528  0.8833  0.8320
+  k=6  0.8958  0.9077  0.8424
+  k=7  0.9296  0.9277  0.8458
+  k=8  0.9436  0.9461  0.8510
+[rms] per-muscle VAF at k=3 (same in scaled and original space):
+  VL:0.819  RF:0.839  VM:0.826  TA:0.852  BF:0.746  ST:0.742  GM:0.696  GL:0.766  SM:0.668  SL:0.852  PL:0.897  PB:0.869
+[rms] # muscles >= 0.90 at k=3: 0/12; dual-rule k on scaled-space VAF: 6
+[rms] cosine of matched components vs original pooled W (reference order): 0.956 0.757 0.653
+[rms] dominant component per muscle (new index): VL:1 RF:1 VM:1 TA:0 BF:2 ST:2 GM:2 GL:2 SM:2 SL:2 PL:0 PB:0
+[rms] VL/VM separated at k=3: False
+[rms] W at k=3 in original units, columns ordered to match the reference, each column normalized to sum 1:
+  muscle  C0     C1     C2   
+  VL     0.040  0.281  0.174
+  RF     0.002  0.161  0.000
+  VM     0.093  0.320  0.187
+  TA     0.359  0.146  0.000
+  BF     0.000  0.043  0.147
+  ST     0.003  0.020  0.109
+  GM     0.023  0.010  0.039
+  GL     0.033  0.012  0.041
+  SM     0.045  0.000  0.093
+  SL     0.057  0.002  0.112
+  PL     0.149  0.005  0.046
+  PB     0.197  0.001  0.052
+
+
+Runtime: 77 s

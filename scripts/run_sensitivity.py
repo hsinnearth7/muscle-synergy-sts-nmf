@@ -8,11 +8,14 @@
 
 Uses the same NMF settings as the main pipeline (nndsvda + 49 random
 restarts, lowest error kept; seeds fixed inside ``fit_nmf_with_restarts``).
-Writes results/sensitivity_*.{txt,csv}.
+Writes results/sensitivity_*.{txt,csv}. Fixed-order values are reported at
+``--k-report`` (default 4, unsuffixed files); another k, e.g. 3, writes
+suffixed files (``sensitivity_per_subject_k3.txt``) next to the k = 4 ones.
 """
 
 from __future__ import annotations
 
+import argparse
 import pickle
 import sys
 import time
@@ -30,7 +33,9 @@ from src.nmf_fit import fit_nmf_sweep, select_k_clark_dual
 from src.sensitivity import (
     clark_improvement_k,
     component_cosines,
+    DEFAULT_REPORT_K,
     dominant_component,
+    report_suffix,
     rescaled_metrics,
     row_scale_factors,
     scale_rows,
@@ -39,13 +44,12 @@ from src.sensitivity import (
 )
 
 K_RANGE = range(1, 9)
-K_REPORT = 4
 THR = 0.90
 IDX_VL = MUSCLE_NAMES.index("VL")
 IDX_VM = MUSCLE_NAMES.index("VM")
 
 
-def per_subject_analysis(V, subject_ids):
+def per_subject_analysis(V, subject_ids, k_rep):
     rows, vaf_k4 = [], []
     for sid, Vs in split_by_subject(V, subject_ids).items():
         res = fit_nmf_sweep(Vs, K_RANGE)
@@ -59,7 +63,7 @@ def per_subject_analysis(V, subject_ids):
         ]
         k5_glob = clark_improvement_k({k: res[k].global_vaf for k in K_RANGE})
         k5_min = clark_improvement_k({k: res[k].min_muscle_vaf for k in K_RANGE})
-        r4 = res[K_REPORT]
+        r4 = res[k_rep]
         vaf_k4.append(r4.per_muscle_vaf)
         rows.append(dict(
             subject=sid, n_cycles=Vs.shape[1] // 100,
@@ -68,16 +72,18 @@ def per_subject_analysis(V, subject_ids):
             min_k_full_criterion=full_k[0] if full_k else np.nan,
             global_vaf_at_dual_k=res[k_dual].global_vaf,
             min_muscle_vaf_at_dual_k=res[k_dual].min_muscle_vaf,
-            global_vaf_k4=r4.global_vaf, min_muscle_vaf_k4=r4.min_muscle_vaf,
+            **{f"global_vaf_k{k_rep}": r4.global_vaf,
+               f"min_muscle_vaf_k{k_rep}": r4.min_muscle_vaf},
             min_muscle_vaf_k8=res[max(K_RANGE)].min_muscle_vaf,
             clark5_k_global=k5_glob, clark5_k_minmuscle=k5_min,
-            vl_vm_separate_k4=vl_vm_separated(r4.W, r4.H, IDX_VL, IDX_VM),
-            **{f"vaf_k4_{m}": v for m, v in zip(MUSCLE_NAMES, r4.per_muscle_vaf)},
+            **{f"vl_vm_separate_k{k_rep}": vl_vm_separated(r4.W, r4.H, IDX_VL, IDX_VM)},
+            **{f"vaf_k{k_rep}_{m}": v for m, v in zip(MUSCLE_NAMES, r4.per_muscle_vaf)},
             **{f"vaf_at_dual_k_{m}": v
                for m, v in zip(MUSCLE_NAMES, res[k_dual].per_muscle_vaf)},
         ))
         print(f"  {sid}: dual k={k_dual} global-only k={k_glob} "
-              f"full={bool(full_k)} VL/VM sep@4={rows[-1]['vl_vm_separate_k4']}",
+              f"full={bool(full_k)} VL/VM sep@{k_rep}="
+              f"{rows[-1][f'vl_vm_separate_k{k_rep}']}",
               flush=True)
     return pd.DataFrame(rows), np.array(vaf_k4)
 
@@ -86,8 +92,9 @@ def quartiles(x):
     return np.percentile(x, [25, 50, 75])
 
 
-def write_per_subject(df, vaf_k4, out_dir, seed_note):
-    df.to_csv(out_dir / "sensitivity_per_subject.csv", index=False,
+def write_per_subject(df, vaf_k4, out_dir, seed_note, k_rep):
+    sfx = report_suffix(k_rep)
+    df.to_csv(out_dir / f"sensitivity_per_subject{sfx}.csv", index=False,
               float_format="%.4f")
     lines = [f"Per-subject NMF sensitivity ({len(df)} subjects). {seed_note}", ""]
 
@@ -121,34 +128,40 @@ def write_per_subject(df, vaf_k4, out_dir, seed_note):
     lines.append("At the dual-rule k:")
     line("global VAF", df.global_vaf_at_dual_k)
     line("min per-muscle VAF", df.min_muscle_vaf_at_dual_k)
-    lines.append("At k=4:")
-    line("global VAF", df.global_vaf_k4)
-    line("min per-muscle VAF", df.min_muscle_vaf_k4)
+    lines.append(f"At k={k_rep}:")
+    line("global VAF", df[f"global_vaf_k{k_rep}"])
+    line("min per-muscle VAF", df[f"min_muscle_vaf_k{k_rep}"])
+    n_full_k = int(((df[f"global_vaf_k{k_rep}"] >= THR)
+                    & (df[f"min_muscle_vaf_k{k_rep}"] >= THR)).sum())
+    if k_rep != DEFAULT_REPORT_K:
+        lines.append(f"  subjects meeting global and all per-muscle >= 0.90 at "
+                     f"k={k_rep}: {n_full_k}/{len(df)}")
     lines.append("At k=8:")
     line("min per-muscle VAF", df.min_muscle_vaf_k8)
     lines.append("")
-    lines.append("Per-muscle VAF at k=4 across subjects "
+    lines.append(f"Per-muscle VAF at k={k_rep} across subjects "
                  "(median [IQR]; # subjects >= 0.90):")
     for i, m in enumerate(MUSCLE_NAMES):
         a, b, c = quartiles(vaf_k4[:, i])
         n_ok = int((vaf_k4[:, i] >= THR).sum())
         lines.append(f"  {m:3s}  {b:.3f}  [{a:.3f}, {c:.3f}]   {n_ok}/{len(df)}")
-    sep = int(df.vl_vm_separate_k4.sum())
+    sep = int(df[f"vl_vm_separate_k{k_rep}"].sum())
     lines.append("")
-    lines.append("VL and VM have different dominant components at k=4: "
+    lines.append(f"VL and VM have different dominant components at k={k_rep}: "
                  f"{sep}/{len(df)} subjects")
-    (out_dir / "sensitivity_per_subject.txt").write_text(
+    (out_dir / f"sensitivity_per_subject{sfx}.txt").write_text(
         "\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 
-def unit_variance_analysis(V, out_dir, W_ref, seed_note):
+def unit_variance_analysis(V, out_dir, W_ref, seed_note, k_rep):
+    sfx = report_suffix(k_rep)
     lines = [
         f"Unit-scaling sensitivity on pooled V {V.shape}. {seed_note}",
         "Rows scaled before NMF; W mapped back (W*scale); VAF evaluated in "
         "ORIGINAL amplitude space.",
         "Component matching: Hungarian on cosine of W columns vs original "
-        "pooled k=4 W (results/nmf_k1_to_8.pkl).",
+        f"pooled k={k_rep} W (results/nmf_k1_to_8.pkl).",
         "",
     ]
     for method in ("std", "rms"):
@@ -162,14 +175,14 @@ def unit_variance_analysis(V, out_dir, W_ref, seed_note):
         for k in K_RANGE:
             g, pm, _ = metrics[k]
             lines.append(f"  k={k}  {g:.4f}  {res[k].global_vaf:.4f}  {pm.min():.4f}")
-        _, pm4, W4 = metrics[K_REPORT]
-        H4 = res[K_REPORT].H
-        lines.append(f"[{method}] per-muscle VAF at k=4 (same in scaled and "
+        _, pm4, W4 = metrics[k_rep]
+        H4 = res[k_rep].H
+        lines.append(f"[{method}] per-muscle VAF at k={k_rep} (same in scaled and "
                      "original space):")
         lines.append("  " + "  ".join(
             f"{m}:{v:.3f}" for m, v in zip(MUSCLE_NAMES, pm4)))
         lines.append(
-            f"[{method}] # muscles >= 0.90 at k=4: {int((pm4 >= THR).sum())}/12; "
+            f"[{method}] # muscles >= 0.90 at k={k_rep}: {int((pm4 >= THR).sum())}/12; "
             f"dual-rule k on scaled-space VAF: {select_k_clark_dual(res)}")
         cos, perm = component_cosines(W_ref, W4)
         lines.append(f"[{method}] cosine of matched components vs original "
@@ -178,9 +191,9 @@ def unit_variance_analysis(V, out_dir, W_ref, seed_note):
         dom = dominant_component(W4, H4)
         lines.append(f"[{method}] dominant component per muscle (new index): "
                      + " ".join(f"{m}:{d}" for m, d in zip(MUSCLE_NAMES, dom)))
-        lines.append(f"[{method}] VL/VM separated at k=4: "
+        lines.append(f"[{method}] VL/VM separated at k={k_rep}: "
                      f"{vl_vm_separated(W4, H4, IDX_VL, IDX_VM)}")
-        lines.append(f"[{method}] W at k=4 in original units, columns ordered "
+        lines.append(f"[{method}] W at k={k_rep} in original units, columns ordered "
                      "to match the reference, each column normalized to sum 1:")
         Wp = W4[:, perm]
         Wn = Wp / Wp.sum(axis=0, keepdims=True)
@@ -190,33 +203,40 @@ def unit_variance_analysis(V, out_dir, W_ref, seed_note):
         lines.append("")
         pd.DataFrame(
             Wn, index=MUSCLE_NAMES, columns=[f"C{c}" for c in range(Wn.shape[1])]
-        ).to_csv(out_dir / f"sensitivity_unit_{method}_W_k4.csv",
+        ).to_csv(out_dir / f"sensitivity_unit_{method}_W_k{k_rep}.csv",
                  float_format="%.4f")
-    (out_dir / "sensitivity_unit_variance.txt").write_text(
+    (out_dir / f"sensitivity_unit_variance{sfx}.txt").write_text(
         "\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--k-report", type=int, default=DEFAULT_REPORT_K,
+                    help="fixed order for the per-k summaries (default 4)")
+    k_rep = ap.parse_args().k_report
+    if k_rep not in K_RANGE:
+        raise SystemExit(f"--k-report must be in {K_RANGE.start}..{K_RANGE.stop - 1}")
+    sfx = report_suffix(k_rep)
     processed = ROOT / "data" / "processed"
     out_dir = ROOT / "results"
     V = np.load(processed / "V_matrix.npy")
     meta = pd.read_csv(processed / "cycle_metadata.csv")
-    # Reference is the pooled k = 4 fit from the sweep pickle, so the
+    # Reference is the pooled fit at k_rep from the sweep pickle, so the
     # matching does not depend on which k the selection rule wrote to W_final.
     with open(out_dir / "nmf_k1_to_8.pkl", "rb") as f:
-        W_ref = pickle.load(f)[K_REPORT].W
+        W_ref = pickle.load(f)[k_rep].W
     seed_note = ("NMF: nndsvda (seed 0) + 49 random restarts (seeds 1-49), "
                  "lowest Frobenius error kept; deterministic.")
     t0 = time.time()
     print("Per-subject fits:")
-    df, vaf_k4 = per_subject_analysis(V, meta["subject_id"].to_numpy())
-    write_per_subject(df, vaf_k4, out_dir, seed_note)
+    df, vaf_k4 = per_subject_analysis(V, meta["subject_id"].to_numpy(), k_rep)
+    write_per_subject(df, vaf_k4, out_dir, seed_note, k_rep)
     t1 = time.time()
-    unit_variance_analysis(V, out_dir, W_ref, seed_note)
+    unit_variance_analysis(V, out_dir, W_ref, seed_note, k_rep)
     t2 = time.time()
-    for name, secs in (("sensitivity_per_subject.txt", t1 - t0),
-                       ("sensitivity_unit_variance.txt", t2 - t1)):
+    for name, secs in ((f"sensitivity_per_subject{sfx}.txt", t1 - t0),
+                       (f"sensitivity_unit_variance{sfx}.txt", t2 - t1)):
         with open(out_dir / name, "a", encoding="utf-8") as f:
             f.write(f"\nRuntime: {secs:.0f} s\n")
     print(f"Runtime: per-subject {t1 - t0:.0f} s, unit-scaling {t2 - t1:.0f} s")

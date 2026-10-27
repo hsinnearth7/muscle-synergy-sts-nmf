@@ -1,0 +1,42 @@
+Per-subject NMF sensitivity (20 subjects). NMF: nndsvda (seed 0) + 49 random restarts (seeds 1-49), lowest Frobenius error kept; deterministic.
+
+k chosen (smallest k within 1..8):
+  project dual rule (w/ fallback)        median 6.000  IQR [2.750, 6.250]  range [1.000, 8.000]
+  global VAF >= 0.90 only                median 2.000  IQR [2.000, 2.000]  range [1.000, 3.000]
+  Clark 5% clause on global VAF          median 2.000  IQR [2.000, 2.000]  range [1.000, 3.000]
+  Clark 5% clause on min per-muscle VAF  median 3.000  IQR [3.000, 3.000]  range [1.000, 4.000]
+  dual-rule k counts: {1: 1, 2: 4, 3: 1, 4: 3, 6: 6, 7: 3, 8: 2}
+  global-only k counts: {1: 2, 2: 17, 3: 1}
+  Clark5%-global k counts: {1: 1, 2: 17, 3: 2}
+  Clark5%-min-muscle k counts: {1: 1, 2: 3, 3: 12, 4: 4}
+
+Subjects meeting global>=0.90 AND all per-muscle>=0.90 at some k<=8: 15/20
+  smallest such k per subject: [4, 3, 7, 8, 6, 8, 7, 7, 6, 4, 6, 6, 6, 4, 6]
+
+At the dual-rule k:
+  global VAF                             median 0.997  IQR [0.978, 0.999]  range [0.908, 1.000]
+  min per-muscle VAF                     median 0.918  IQR [0.843, 0.934]  range [0.288, 0.981]
+At k=3:
+  global VAF                             median 0.984  IQR [0.979, 0.989]  range [0.941, 0.993]
+  min per-muscle VAF                     median 0.807  IQR [0.768, 0.857]  range [0.656, 0.921]
+  subjects meeting global and all per-muscle >= 0.90 at k=3: 1/20
+At k=8:
+  min per-muscle VAF                     median 0.955  IQR [0.904, 0.971]  range [0.806, 0.985]
+
+Per-muscle VAF at k=3 across subjects (median [IQR]; # subjects >= 0.90):
+  VL   0.988  [0.976, 0.992]   19/20
+  RF   0.913  [0.878, 0.949]   11/20
+  VM   0.991  [0.986, 0.996]   20/20
+  TA   0.997  [0.996, 0.999]   19/20
+  BF   0.917  [0.889, 0.956]   13/20
+  ST   0.907  [0.872, 0.935]   12/20
+  GM   0.892  [0.824, 0.949]   9/20
+  GL   0.927  [0.886, 0.968]   13/20
+  SM   0.930  [0.867, 0.968]   13/20
+  SL   0.953  [0.922, 0.975]   16/20
+  PL   0.937  [0.927, 0.972]   19/20
+  PB   0.952  [0.924, 0.972]   16/20
+
+VL and VM have different dominant components at k=3: 1/20 subjects
+
+Runtime: 185 s

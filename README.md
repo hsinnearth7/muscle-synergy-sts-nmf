@@ -356,6 +356,7 @@ python scripts/build_v_matrix.py   # preprocess + segment + MVC normalize
 python scripts/run_nmf.py          # NMF sweep + global-VAF k selection
 python scripts/make_figure1.py     # render figures/figure1_main.png
 python scripts/run_sensitivity.py  # per-subject + unit-variance sensitivity (~4 min)
+python scripts/run_sensitivity.py --k-report 3  # same, summaries at k = 3 (*_k3 files)
 
 # Run the test suite (tests that need the raw Gait120 files are
 # skipped when the folders are absent)
