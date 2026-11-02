@@ -1,7 +1,7 @@
 # Muscle Synergy Extraction from Sit-to-Stand EMG
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.14](https://img.shields.io/badge/python-3.14-blue.svg)](https://www.python.org/downloads/)
 
 A Python NMF muscle synergy pipeline adapted from Clark et al. (2010,
 *J Neurophysiol*), applied to the openly released Gait120 dataset
@@ -301,6 +301,7 @@ muscle-synergy-sts-nmf/
 |-- LICENSE
 |-- environment.yml
 |-- requirements.txt
+|-- requirements-lock.txt     # exact versions that produced results/
 |-- data/
 |   |-- processed/            # V matrix cache written by build_v_matrix.py
 |-- src/
@@ -349,9 +350,20 @@ muscle-synergy-sts-nmf/
 
 ## Reproduce
 
+The committed results were produced with CPython 3.14.0 on Windows 11
+with numpy 2.3.5, scipy 1.17.0, scikit-learn 1.8.0, pandas 2.3.3 and
+matplotlib 3.10.8 (full list in `requirements-lock.txt`, also pinned in
+`environment.yml`). On that setup the scripts reproduce the committed
+numeric outputs exactly (apart from PDF date stamps and `Runtime:`
+lines). Other versions were not tested. Because NMF uses random
+initializations and k = 3 clears the 0.90 global-VAF threshold by only
+0.004, other versions may give slightly different VAF values and, in
+principle, a different k.
+
 ```bash
 conda env create -f environment.yml
 conda activate synergy-sts
+# or: pip install -r requirements-lock.txt
 
 # Download Gait120 S001-S020 from Figshare and place the extracted
 # Gait120_001_to_010/ and Gait120_011_to_020/ folders next to this README.

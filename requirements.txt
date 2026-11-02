@@ -1,3 +1,5 @@
+# Minimum versions. The exact versions used for the committed results
+# are in requirements-lock.txt.
 numpy>=1.24
 scipy>=1.10
 pandas>=2.0
@@ -6,6 +8,7 @@ seaborn>=0.12
 scikit-learn>=1.1
 h5py>=3.8
 tqdm>=4.65
+pytest>=7.0
 jupyter>=1.0
 jupyterlab>=4.0
 jupytext>=1.15
