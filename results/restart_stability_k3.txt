@@ -1,0 +1,19 @@
+Restart stability of the pooled STS NMF at k = 3
+V matrix: (12, 9900); reference W: results/W_final.npy
+Cosine = matched-column cosine similarity to the reference W (Hungarian assignment).
+
+Main batch (nndsvda seed 0 + random seeds 1-49): best = random seed 31, err 11.5538; identical to W_final.npy: True
+Reference components: col 0: TA/PB/PL; col 1: VM/BF/ST; col 2: VL/RF/BF
+Frobenius error over the 50 runs: min 11.5538, median 11.5583, max 11.7070
+Top 5 runs of the main batch by error:
+   random seed  31  err 11.5538  global VAF 0.9043  cosine [1. 1. 1.]
+   random seed  16  err 11.5546  global VAF 0.9043  cosine [0.9998 0.9994 0.9998]
+   random seed  35  err 11.5557  global VAF 0.9043  cosine [0.9982 0.9988 0.9978]
+   random seed  28  err 11.5558  global VAF 0.9043  cosine [1.     1.     0.9998]
+   random seed  26  err 11.5558  global VAF 0.9043  cosine [0.9987 0.9984 0.9967]
+
+Independent batches (50 random seeds each, lowest error kept):
+  seeds 50-99: best seed 82, err 11.5524, global VAF 0.9044, min per-muscle VAF 0.3018, cosine [1.     0.9995 0.9994]
+  seeds 100-149: best seed 142, err 11.5541, global VAF 0.9043, min per-muscle VAF 0.3024, cosine [0.9998 0.9991 0.9992]
+  seeds 150-199: best seed 177, err 11.5542, global VAF 0.9043, min per-muscle VAF 0.2997, cosine [1. 1. 1.]
+Minimum matched cosine across the independent batches: 0.9991

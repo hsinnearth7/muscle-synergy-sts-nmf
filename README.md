@@ -326,6 +326,7 @@ muscle-synergy-sts-nmf/
 |   |-- make_figure1.py       # render figures/figure1_main.png
 |   |-- run_sensitivity.py    # per-subject + unit-variance sensitivity analyses
 |   |-- run_walking.py        # level-walking validation against Clark 2010
+|   |-- run_restart_stability.py  # k = 3 W across restart batches
 |   |-- probe_one.m           # MATLAB utility for manual dataset inspection
 |-- notebooks/                # .py files with `# %%` cell markers
 |   |-- 01_eda.py
@@ -376,6 +377,7 @@ python scripts/make_figure1.py     # render figures/figure1_main.png
 python scripts/run_sensitivity.py  # per-subject + unit-variance sensitivity (~4 min)
 python scripts/run_sensitivity.py --k-report 3  # same, summaries at k = 3 (*_k3 files)
 python scripts/run_walking.py      # level-walking validation (~18 min)
+python scripts/run_restart_stability.py  # k = 3 restart check (< 1 min)
 
 # Run the test suite (tests that need the raw Gait120 files are
 # skipped when the folders are absent)
