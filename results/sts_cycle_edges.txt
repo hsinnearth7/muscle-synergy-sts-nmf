@@ -1,0 +1,17 @@
+STS cycles: 99 from 20 subjects
+
+Position of the cycle inside the cropped EMG trial:
+  cycle starts at EMG sample 0 (TargetFrame[0] == TotalFrame[0]): 24
+  lead-in < 0.25 s: 42; lead-out < 0.25 s: 7; either: 44
+  median lead-in 0.29 s, median lead-out 0.79 s
+
+Pre-2026-10-15 slicing [(TargetFrame[0] - 1) * 20, TargetFrame[1] * 20):
+  cycles with TotalFrame[0] != 1 (start shifted late): 67; shift 6 to 144 mocap frames
+  of those, window ran past the end of the EMG (cut short): 19
+    S013 T1: old slice 960 of 2740 samples
+    S020 T1: old slice 1280 of 2280 samples
+    S007 T1: old slice 1860 of 3100 samples
+
+Mean envelope of data/processed/V_cycles.npy (all cycles, all muscles):
+  t=0 0.0093, t=1 0.0200, t=2 0.0183, t=98 0.0437, t=99 0.0494
+  cycles in which every muscle is lower at t=0 than at t=1: 94 of 99

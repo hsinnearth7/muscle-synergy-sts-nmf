@@ -327,6 +327,7 @@ muscle-synergy-sts-nmf/
 |   |-- run_sensitivity.py    # per-subject + unit-variance sensitivity analyses
 |   |-- run_walking.py        # level-walking validation against Clark 2010
 |   |-- run_restart_stability.py  # k = 3 W across restart batches
+|   |-- check_sts_edges.py    # STS cycle position in the EMG trial
 |   |-- probe_one.m           # MATLAB utility for manual dataset inspection
 |-- notebooks/                # .py files with `# %%` cell markers
 |   |-- 01_eda.py
@@ -378,6 +379,7 @@ python scripts/run_sensitivity.py  # per-subject + unit-variance sensitivity (~4
 python scripts/run_sensitivity.py --k-report 3  # same, summaries at k = 3 (*_k3 files)
 python scripts/run_walking.py      # level-walking validation (~18 min)
 python scripts/run_restart_stability.py  # k = 3 restart check (< 1 min)
+python scripts/check_sts_edges.py  # STS cycle edge counts (needs raw data)
 
 # Run the test suite (tests that need the raw Gait120 files are
 # skipped when the folders are absent)
