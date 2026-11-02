@@ -109,7 +109,12 @@ def clark_improvement_k(
 ) -> int:
     """Smallest k whose next module improves the metric by < thr (absolute).
 
-    Falls back to the largest k when every step improves by >= thr.
+    The metric is compared as a whole between k and k + 1 (for the
+    per-muscle variant, the minimum per-muscle VAF at each k, whichever
+    muscle holds it). This differs from
+    ``walking_analysis.select_k_clark_literal``, which tracks the muscle
+    or region that is worst at k and stops on a gain <= 0.05. Falls back
+    to the largest k when every step improves by >= thr.
     """
     ks = sorted(values_by_k)
     for a, b in zip(ks[:-1], ks[1:]):
