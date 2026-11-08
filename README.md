@@ -135,9 +135,14 @@ plausible, since healthy young males have minimal valgus/varus collapse
 risk during standard sit-to-stand. Three candidate methodological
 explanations are currently being worked through:
 
-1. **NMF solution non-uniqueness**: the current result uses `nndsvda`
-   initialization with a single seed; solution stability across many
-   random initializations has not yet been tested.
+1. **NMF solution non-uniqueness**: each fit keeps the lowest-error run
+   out of 1 `nndsvda` + 49 random initializations (see Method step 7).
+   At k = 3 the retained W is stable across restarts: the five
+   lowest-error runs of the main batch and the best runs of three
+   further batches of 50 random seeds (seeds 50-199) all match it with
+   cosine ≥ 0.999 per component (`scripts/run_restart_stability.py`,
+   `results/restart_stability_k3.txt`). Restart stability at k = 4 has
+   not been tested.
 2. **Preprocessing asymmetry**: VL and VM MVC normalization, envelope
    cutoff choice, or surface-electrode cross-talk could induce apparent
    spatial separation without reflecting neural control.
@@ -146,10 +151,18 @@ explanations are currently being worked through:
    separate component to absorb this variance rather than reflecting a
    population-level biological signal.
 
-Distinguishing these would require (a) a 100+ random-initialization
-solution stability test, (b) a preprocessing audit, and (c) a forced
-k = 3 ablation to check whether VL and VM recombine when given fewer
-components. None of these has been run in the current pipeline.
+Distinguishing these would require (a) a restart-stability test at
+k = 4 (the k = 3 test above argues against explanation 1 at k = 3) and
+(b) a preprocessing audit. The pooled fit at k = 3, which is now the
+rule's chosen order, already answers the forced-ablation question: VL and
+VM do not recombine when given fewer components; the posterior-chain
+component is dropped instead. What *has* also been run is the
+row-scaling and per-subject sensitivity analysis in
+[Sensitivity analyses](#sensitivity-analyses) below, which bears on
+explanations 2 and 3: the VL/VM split is **not robust** to unit-variance
+or unit-RMS row scaling of the pooled data, and appears in 8 of 20
+individual subjects at k = 4 and in 1 of 20 at k = 3. The split should therefore not be read as a stable
+property of the cohort.
 
 ### Biarticular per-muscle VAF gap
 
@@ -214,6 +227,126 @@ k = 1 here. The STS cycle has no defined regions, so only the muscle side
 can be evaluated, and the worst per-muscle VAF (SM at both k) rises only
 from 0.283 to 0.284 between k = 1 and k = 2; neither Clark clause is
 therefore applied.
+
+## Sensitivity analyses
+
+Script: `scripts/run_sensitivity.py` (helpers in `src/sensitivity.py`).
+Same NMF settings as the main pipeline (1 `nndsvda` + 49 random restarts,
+lowest error kept, fixed seeds 0-49); runtime about 4 min (175 s
+per-subject, 75 s unit-scaling). Outputs: `results/sensitivity_*.txt|csv`.
+Fixed-order summaries are written at k = 4 by default (unsuffixed files,
+for comparability with earlier versions and the four synergies of
+Yang & An 2019) and at the rule-selected k = 3 with
+`--k-report 3` (files `results/sensitivity_*_k3.*`). The k sweeps and
+k choices are the same in both runs; only the fixed-order summaries
+differ. The reference W for component matching is the pooled fit at the
+same k from `results/nmf_k1_to_8.pkl` (pooled k = 3: global VAF 0.9043,
+min per-muscle 0.2993; pooled k = 4: 0.9411 and 0.5937).
+
+**Per-subject factorization** (each subject fit alone, 4-5 cycles =
+400-500 time points x 12 muscles, k = 1..8). This addresses the
+pooling question raised by Clark et al. (2010) fitting each subject
+separately. Median [IQR] across 20 subjects:
+
+| Quantity | Median [IQR] |
+|----------|--------------|
+| k, project dual rule (with global-only fallback) | 6 [2.75, 6.25] (range 1-8) |
+| k, global VAF >= 0.90 only | 2 [2, 2] (17/20 at k = 2, two at k = 1, one at k = 3) |
+| k, Clark 5% clause on global VAF | 2 [2, 2] (17/20 at 2, one at 1, two at 3) |
+| k, Clark 5% clause on min per-muscle VAF | 3 [3, 3] (range 1-4) |
+| Global VAF at k = 4 | 0.992 [0.989, 0.995] |
+| Min per-muscle VAF at k = 4 | 0.861 [0.827, 0.892] |
+
+- **15 of 20 subjects** reach global >= 0.90 and every muscle >= 0.90 at
+  some k <= 8 (smallest such k: 3-8, median 6; 3 of the 15 at k = 4). The
+  other five (S003, S006, S010, S011, S019) fall back to global-only.
+  In the pooled data this criterion is never met, which is consistent
+  with pooling being a major contributor to the low per-muscle VAF.
+- Per-muscle VAF at k = 4, median across subjects: VL 0.998, RF 0.943,
+  VM 0.999, TA 0.999, BF 0.951, ST 0.947, GM 0.901, GL 0.957, SM 0.952,
+  SL 0.967, PL 0.967, PB 0.961. The pooled biarticular deficit largely
+  disappears within subject. GM (median 0.901) remains the weakest, and
+  the number of subjects with VAF >= 0.90 at k = 4 is lowest for GM
+  (10/20), then RF and SM (14/20 each) and GL (15/20).
+- At the selected k = 3 (`results/sensitivity_per_subject_k3.txt`):
+  median global VAF 0.984 [0.979, 0.989], median min per-muscle VAF
+  0.807 [0.768, 0.857], and 1 of 20 subjects meets global and every
+  per-muscle VAF >= 0.90. GM is again the weakest (median 0.892, 9/20
+  subjects >= 0.90), followed by RF (11/20) and ST (12/20); BF, GL and
+  SM have 13/20 each.
+- The Clark 5%-improvement clause is evaluated here as an absolute gain
+  < 0.05 in the metric when adding one module (my operationalization;
+  Clark does not give more detail). For the per-muscle variant the
+  minimum at k is compared with the minimum at k + 1, whichever muscle
+  holds it (`sensitivity.clark_improvement_k`). The walking track reads
+  the clause more literally: it follows the muscle or region that is
+  worst at k and stops on a gain <= 0.05
+  (`walking_analysis.select_k_clark_literal`). The two readings can
+  differ; on the pooled STS data they agree because SM is the worst
+  muscle at both k = 1 and k = 2. On global VAF it selects k = 2 in
+  17/20 subjects. On the *minimum per-muscle* VAF it selects k = 1-4
+  (k = 3 in 12/20). Applied to the pooled data, the same clause on
+  min per-muscle VAF gives k = 1 (0.283 to 0.284, as noted above) and on
+  global VAF gives k = 3 (the step from k = 3 to k = 4 adds 0.037), which
+  coincides with the project rule.
+- Caveat: a per-subject fit has only 400-500 columns, so a given k can
+  fit more of the noise than in the 9900-column pooled fit; per-subject
+  VAF at equal k is expected to be higher for that reason alone. The
+  per-subject k values are not directly comparable to the pooled k.
+
+**Unit-variance / unit-RMS row scaling of the pooled data** (each muscle
+row divided by its SD or RMS before NMF, W rescaled afterwards, VAF
+evaluated in original amplitude units; unit-variance scaling before NMF
+follows Ting & Chvatal 2010):
+
+| k = 4 | Original pooled | Unit variance | Unit RMS |
+|-------|-----------------|---------------|----------|
+| Global VAF (original units) | 0.941 | 0.844 | 0.840 |
+| Min per-muscle VAF | 0.594 (GM) | 0.694 (SM) | 0.780 (GL) |
+| Muscles >= 0.90 | 3/12 | 3/12 | 2/12 |
+| VL, VM, TA per-muscle VAF | 0.992, 0.999, 0.996 | 0.829, 0.846, 0.847 | 0.811, 0.824, 0.866 |
+| VL and VM in separate components | yes | **no** | **no** |
+
+- After scaling, VL, RF and VM share one dominant component and the
+  near-perfect VL/VM/TA reconstruction disappears. Matched-component
+  cosine similarity to the original pooled W (Hungarian) is 0.77, 0.93,
+  0.70, 0.77 (unit variance) and 0.78, 0.93, 0.73, 0.79 (unit RMS), so
+  the four-component structure is only partly preserved.
+- The high VL/VM/TA VAF and the VL/VM split in the original solution
+  therefore depend at least partly on those channels having the largest
+  amplitudes. The global VAF in original units first reaches 0.90 at
+  k = 8 with unit variance (0.925) and at k = 7 with unit RMS (0.930).
+- With scaling, the min per-muscle VAF at k = 8 is 0.85-0.88, still
+  below 0.90 pooled.
+
+The same comparison at the rule-selected k = 3
+(`results/sensitivity_unit_variance_k3.txt`):
+
+| k = 3 | Original pooled | Unit variance | Unit RMS |
+|-------|-----------------|---------------|----------|
+| Global VAF (original units) | 0.904 | 0.836 | 0.827 |
+| Min per-muscle VAF | 0.299 (SM) | 0.661 (SM) | 0.668 (SM) |
+| Muscles >= 0.90 | 3/12 | 1/12 | 0/12 |
+| VL, VM, TA per-muscle VAF | 0.991, 0.998, 0.986 | 0.843, 0.859, 0.842 | 0.819, 0.826, 0.852 |
+| VL and VM in separate components | yes | **no** | **no** |
+
+Matched-component cosines to the original pooled k = 3 W are 0.96,
+0.78, 0.61 (unit variance) and 0.96, 0.76, 0.65 (unit RMS).
+
+**VL/VM per subject**: VL and VM have different dominant components at
+k = 4 in **8 of 20** subjects (S003, S006, S007, S011, S014, S017, S019,
+S020) and at k = 3 in **1 of 20** (S017); "dominant" means the component with the largest W x ||H||
+contribution to that muscle. This is a fixed convention of mine, and a
+muscle sharing two components would still be counted by its largest one.
+
+**What these results do and do not show.** They show that pooling and
+amplitude weighting both materially shape the pooled result, and that
+the VL/VM split is fragile. They do not identify a cause for the split
+(cross-talk, normalization, or biology) and do not replace a
+preprocessing audit, which has not been run, or a restart-stability
+test at k = 4 (at k = 3 the pooled W is stable across restarts; see
+explanation 1 above). Whether the per-subject STS components match each other
+across subjects has also not been examined here.
 
 ## Method
 
