@@ -348,6 +348,79 @@ test at k = 4 (at k = 3 the pooled W is stable across restarts; see
 explanation 1 above). Whether the per-subject STS components match each other
 across subjects has also not been examined here.
 
+## Validation on level walking (Clark et al. 2010 setting)
+
+The pipeline follows Clark et al. (2010), whose healthy-control analysis
+was done on walking. To check the method in the setting it was designed
+for, `scripts/run_walking.py` reruns it on Gait120 **level walking** for
+the same 20 subjects (S001-S020, right leg). Clark's raw data are not
+public, so this is the same method on the same task in a different
+healthy cohort, not a reproduction of Clark's numbers. In the review
+manuscript this is Section 8.2 and Figure 3.
+
+What is done the way Clark did it:
+
+- one right stride = heel-strike to next heel-strike (Gait120
+  `StepXX.TargetFrame`), 101 points per stride (Clark 2010 p.845);
+- each muscle normalized to its peak over the subject's self-selected
+  walking strides (p.845);
+- NMF fitted per subject (per leg), k = 1-5 for the selection rule;
+- k chosen by Clark's rule: VAF >= 0.90 for every muscle **and** for each
+  of the six gait regions (first double support, two halves of single
+  stance, second double support, two halves of swing), or stop when one
+  more module raises the lowest muscle/region VAF by <= 0.05 (p.846).
+  Regions come from marker-based gait events (`src/walking_events.py`,
+  coordinate method after Zeni et al. 2008: heel-strike where the heel
+  marker is most anterior relative to the pelvis, toe-off where the toe
+  marker is most posterior); right toe-off agrees with the force plate to
+  a median 0.55 % of the stride (MAE 3.9 %, n = 50 strides, S011-S020).
+
+Clark's 8 muscles map to 7 Gait120 channels: TA, SO (mean of Gait120 SM
+and SL), MG (Gait120 GM), VM, RF, LH (BF), MH (ST). **Gluteus medius has
+no Gait120 channel.** All 12 Gait120 muscles are run as a second
+variant, and MVC normalization as a comparison. The walking MVC
+comparison uses the MVC values stored with the level-walking trials,
+which are not the values the STS pipeline uses for S001 (see Method
+step 5).
+
+Primary result (7 Clark muscles, peak normalization, per subject;
+185 strides, 5-10 per subject, median speed 1.27 m/s):
+
+| | Gait120 (this repo, right leg, n = 20) | Clark 2010 controls (40 legs) |
+|---|---|---|
+| Modules selected, mean +/- SD | 4.05 +/- 0.76 | 3.6 +/- 0.6 (R), 3.7 +/- 0.7 (L) |
+| 2 / 3 / 4 / 5 modules | 0 / 25 / 45 / 30 % | 2.5 / 37.5 / 55 / 5 % |
+| Global VAF at k = 4, median [IQR] | 0.971 [0.963, 0.983] | bar chart only (Fig. 3) |
+| Self-selected speed | 1.27 m/s (median of subjects, overground) | 1.25 +/- 0.15 m/s |
+
+In 17 of 20 subjects the rule stopped because every muscle and region
+reached 0.90, in the other 3 because of the 5% clause. At k = 4 the four
+modules match Clark's C2 (SO + MG, late stance, template cosine median
+0.97), C4 (MH + LH, late swing / early stance, 0.92), C1 (VM + RF, early
+stance, 0.88) and C3 (TA with some RF, around heel-strike and early
+swing, 0.83). C1 is the least stable across subjects (inter-subject
+cosine 0.71), and in this cohort RF weighs more than VM in C1, the
+reverse of Clark's description.
+
+The comparison depends on preprocessing choices. With MVC normalization
+the Clark rule picks fewer modules (mean 3.35; 30 % at k = 2) and C1
+is no longer recovered (template cosine median 0.42), because MVC
+scaling leaves the quadriceps and hamstrings small relative to the
+calf and TA. With all 12 Gait120 muscles the selected k spreads from 1
+to 5 (mean 3.45). Pooling all subjects into one fit (not Clark's
+procedure; 7 Clark muscles, peak normalization) gives k = 3 under
+Clark's rule. Across the four combinations
+of normalization and muscle set, the mean selected k ranges from 2.65 to
+4.05. Results: `results/walking_summary.txt`, `results/walking_*.csv`,
+`figures/walking_main.png`, `figures/walking_all12.png`.
+
+Differences from Clark that remain: overground walking with 5-10
+strides per subject instead of 30-s treadmill trials; one leg only;
+male adults (Gait120 range 20-59) instead of 16 women and 4 men aged
+51-83; no gluteus medius; band-pass 40-450 Hz plus 60 Hz notch (as in
+the STS pipeline); 57 of 185 strides start or end within 0.25 s of the
+EMG trial edge, where filter edge effects are larger.
+
 ## Method
 
 EMG pipeline — described as implemented in `src/preprocess.py`,
@@ -386,10 +459,10 @@ step 4 matches Clark exactly).
    low-pass (4 Hz) Butterworth filter"*.
 5. **Per-subject amplitude normalization using Gait120 MVCs**.
    **Deviation #5 from Clark 2010**: Clark normalizes each muscle to
-   its *peak value from self-selected walking* (p.845). Although
-   Gait120 does include level-walking data for these same subjects,
-   the current pipeline processes only the STS task and does not load
-   the walking trials for normalization purposes. MVC-based normalization
+   its *peak value from self-selected walking* (p.845). The STS
+   pipeline does not use the Gait120 level-walking trials for
+   normalization (the separate walking validation track below uses
+   Clark's peak normalization on walking). MVC-based normalization
    is a principled adaptation: Gait120 provides per-muscle MVC
    recordings as a separate protocol, which gives an equally
    subject-invariant scale factor. An alternative peak-from-STS
@@ -697,6 +770,10 @@ pretraining.
   in Parkinson's disease. *Front Bioeng Biotechnol* 2025; 12:1445447.
 - Boo J, Seo D, Kim M, Koo S. Comprehensive human locomotion and
   electromyography dataset: Gait120. *Sci Data* 2025; 12:1023.
+- Zeni JA Jr, Richards JG, Higginson JS. Two simple methods for
+  determining gait events during treadmill and overground walking using
+  kinematic data. *Gait Posture* 2008; 27(4):710-714.
+  doi:10.1016/j.gaitpost.2007.07.007
 
 ## License
 
