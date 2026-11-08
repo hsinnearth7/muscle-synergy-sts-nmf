@@ -24,27 +24,55 @@ conventions of the muscle synergy literature.
 
 ## Key Result
 
-At **k = 4** on **20 healthy male adults** (Gait120 subjects S001–S020,
+At **k = 3** on **20 healthy male adults** (Gait120 subjects S001–S020,
 99 sit-to-stand cycles, 12 right lower-limb muscles):
 
-- **Global VAF = 0.934**, meeting the global side of Clark et al. (2010)'s
-  dual VAF criterion (≥ 0.90).
-- **Minimum per-muscle VAF = 0.595** on gastrocnemius medialis (GM), below
-  Clark 2010's per-muscle per region threshold of 0.90
-  (Clark 2010 p.846: *"If VAF was 90% for each of the eight muscles and
-  six regions"*). The per-muscle gap and its biarticular interpretation
-  are discussed in [Open Methodological Questions](#open-methodological-questions)
-  below.
-- Four NMF components distribute across the STS cycle as follows:
+- **Global VAF = 0.904**, the smallest k meeting this project's
+  global-VAF rule (≥ 0.90; 0.849 at k = 2). k = 3 clears the threshold
+  by only 0.004 (0.9043), so the choice of k depends on the exact
+  software versions (see [Reproduce](#reproduce)). The global threshold
+  is a local choice adapted from Clark et al. (2010); Clark set no
+  global threshold.
+- **Minimum per-muscle VAF = 0.299** on the medial soleus site (SM),
+  far below the 0.90 that Clark et al. (2010) required of every muscle
+  over the whole gait cycle. Clark also required 0.90 for each of six
+  gait regions, pooled across muscles (p.846: *"If VAF was 90% for each
+  of the eight muscles and six regions"*). Only VL (0.991), VM (0.998)
+  and TA (0.986) reach 0.90.
+  The per-muscle gap is discussed in
+  [Open Methodological Questions](#open-methodological-questions) below.
+- Three NMF components distribute across the STS cycle as follows:
 
 | Component                  | Dominant muscles | Peak time (% cycle) |
 |----------------------------|------------------|---------------------|
-| Anterolateral compartment  | TA, PB, PL       | 34%                 |
-| Lateral quadriceps         | VL, RF           | 37%                 |
-| Medial quadriceps          | VM               | 38%                 |
-| Late-phase posterior chain | SL, PB, SM, BF   | 73%                 |
+| Anterolateral compartment  | TA, PB, PL       | 37%                 |
+| Lateral quadriceps         | VL, RF           | 41%                 |
+| Medial quadriceps          | VM (BF minor)    | 43%                 |
 
-*Note on the "Late-phase posterior chain" row*: with Gait120's convention
+At k = 3 there is no late-phase posterior-chain component; the
+plantarflexors and hamstrings are left mostly unexplained (SL 0.495,
+GM 0.477, ST 0.459, SM 0.299).
+
+**Secondary result at k = 4** (not the rule's choice; reported for
+comparison with the four STS synergies of Yang & An 2019): global VAF
+0.941, minimum per-muscle VAF 0.594 on GM. The three components above
+keep their muscle groupings and a fourth, late-phase component appears:
+
+| Component                  | Dominant muscles | Peak time (% cycle) |
+|----------------------------|------------------|---------------------|
+| Anterolateral compartment  | TA, PB, PL       | 37%                 |
+| Lateral quadriceps         | VL, RF           | 41%                 |
+| Medial quadriceps          | VM               | 42%                 |
+| Late-phase posterior chain | PB, BF, SL, SM   | 78%                 |
+
+> **Note (2026-10-15): STS frame-offset fix.** Earlier versions of this
+> README reported k = 4 (global VAF 0.934) from cycles sliced with a
+> frame-offset bug that misaligned 67 of the 99 cycles (see
+> [Frame alignment of the STS cycle](#frame-alignment-of-the-sts-cycle)).
+> All STS numbers here come from the corrected rerun; with aligned cycles
+> the same rule selects k = 3.
+
+*Note on the k = 4 "Late-phase posterior chain" row*: with Gait120's convention
 (see Dataset section below), `SL` and `SM` here are the soleus lateral
 and medial heads (both plantarflexors), `PB` is peroneus brevis (foot
 eversion, weak plantarflexion), and `BF` is biceps femoris (a hamstring,
@@ -72,7 +100,7 @@ distinct components in the current decomposition (see
 
 ![Figure 1](figures/figure1_main.png)
 
-*Figure 1. (A) Spatial weight matrix W (12 muscles × 4 components).
+*Figure 1. (A) Spatial weight matrix W (12 muscles × 3 components).
 (B) Mean ± SD temporal activation H across 99 sit-to-stand cycles.
 (C) Global and minimum per-muscle VAF vs. k, with a 0.90 reference line
 (Clark et al. 2010 apply 0.90 to each muscle over the whole cycle and to
@@ -87,11 +115,12 @@ as methodological questions rather than findings.
 
 ### Provisional VL/VM split observation
 
-At k = 4, the NMF decomposition allocates the vasti to two distinct
-components (lateral quadriceps dominated by VL/RF peaking at 37%; medial
-quadriceps dominated by VM peaking at 38%), rather than grouping VL and
-VM in a single synergy. This is treated as a **provisional methodological
-observation rather than a biological finding**, since both directly
+At both k = 3 and k = 4, the NMF decomposition allocates the vasti to two
+distinct components (lateral quadriceps dominated by VL/RF peaking at
+41%; medial quadriceps dominated by VM peaking at 42-43%), rather than
+grouping VL and VM in a single synergy. This is treated as a
+**provisional methodological observation rather than a biological
+finding**, since both directly
 relevant prior works group VL and VM together:
 
 - Clark et al. (2010) group VL and VM in a single early-stance
@@ -124,29 +153,38 @@ components. None of these has been run in the current pipeline.
 
 ### Biarticular per-muscle VAF gap
 
-**All five biarticular muscles in the set fall below the 0.90 threshold**,
-while every monoarticular muscle that fails (SM, SL, PL, PB) does so by a
-smaller margin. In order from worst to best per-muscle VAF:
+**All five biarticular muscles fall below the 0.90 threshold at both
+k = 3 and k = 4, but at k = 3 they are not the weakest group.**
 
-| Muscle | VAF   | Joints spanned   | Region            |
-|--------|-------|------------------|-------------------|
-| GM     | 0.595 | knee + ankle     | posterior calf    |
-| RF     | 0.618 | hip + knee       | anterior thigh    |
-| GL     | 0.645 | knee + ankle     | posterior calf    |
-| ST     | 0.657 | hip + knee       | posterior thigh   |
-| BF     | 0.683 | hip + knee       | posterior thigh   |
+At k = 4, four of the five lowest values are biarticular (GM, RF, ST, GL);
+the monoarticular medial soleus site (SM, 0.649) is third lowest, and BF
+(0.707) is sixth:
 
-Monoarticular sub-threshold muscles at k = 4: SM 0.668, PL 0.783,
-SL 0.812, PB 0.817. Only VL (0.993), TA (0.996), and VM (0.999) meet
-Clark's 0.90 criterion.
+| Muscle | VAF k = 4 | VAF k = 3 | Joints spanned   | Region            |
+|--------|-----------|-----------|------------------|-------------------|
+| GM     | 0.594     | 0.477     | knee + ankle     | posterior calf    |
+| RF     | 0.636     | 0.568     | hip + knee       | anterior thigh    |
+| ST     | 0.672     | 0.459     | hip + knee       | posterior thigh   |
+| GL     | 0.689     | 0.563     | knee + ankle     | posterior calf    |
+| BF     | 0.707     | 0.540     | hip + knee       | posterior thigh   |
 
-The RF case is particularly telling. At k = 4, RF is the **second-highest
-weight in the Lateral quadriceps component** (W = 1.14, after VL at 3.92);
-yet its reconstruction VAF is the second-lowest in the whole set. A
-biarticular muscle can sit heavily inside one component and still carry
-significant residual variance that no single component absorbs — which
-is exactly what a 4-component decomposition is expected to leave behind
-when the remaining variance is joint-configuration dependent.
+Monoarticular sub-threshold muscles at k = 4: SM 0.649, SL 0.797,
+PL 0.813, PB 0.830; at k = 3: SM 0.299, SL 0.495, PB 0.654, PL 0.659.
+Only VL, VM and TA reach 0.90 per-muscle VAF at either k (over the whole
+cycle, as in Clark et al. 2010, who additionally tested six gait regions
+pooled across muscles).
+At k = 3 the lowest value is a monoarticular muscle (SM) and only three of
+the five lowest are biarticular (ST, GM, BF), so the deficit tracks the
+missing posterior-chain component at least as much as joint count.
+
+At k = 4, RF is the **second-highest weight in the Lateral quadriceps
+component** (W = 1.24, after VL at 3.90), yet its reconstruction VAF is
+the second-lowest in the set. A biarticular muscle can sit heavily
+inside one component and still carry significant residual variance that
+no single component absorbs.
+
+The mechanism and the two working hypotheses below were written for the
+k = 4 pattern and should be read as applying to it.
 
 The biarticular mechanism is the same for all five: the same muscle
 contraction produces different mechanical effects depending on joint
@@ -164,10 +202,18 @@ hypotheses are being considered:
    the biarticular muscles.
 
 A k-sweep from k = 1 to k = 8 (see `results/vaf_summary.txt`) shows that
-even at k = 8 the minimum per-muscle VAF only reaches 0.691, well below
-the 0.90 threshold. The per-muscle side of Clark 2010's dual criterion is
-therefore not satisfied at any k in the sweep, and **k = 4 is selected
-via the global-side fallback** (smallest k meeting global VAF ≥ 0.90).
+even at k = 8 the minimum per-muscle VAF only reaches 0.676, well below
+the 0.90 threshold. The per-muscle side of the project's k-selection
+rule is therefore not satisfied at any k in the sweep, and **k = 3 is
+selected via the global-side fallback** (smallest k meeting global
+VAF ≥ 0.90). This fallback is the project's own rule, not Clark's.
+Clark's rule taken literally (every muscle ≥ 0.90 over the whole cycle
+and each of six regions, pooled across muscles, ≥ 0.90, or stop when an
+added module improves the lowest of these values by < 5%) would stop at
+k = 1 here. The STS cycle has no defined regions, so only the muscle side
+can be evaluated, and the worst per-muscle VAF (SM at both k) rises only
+from 0.283 to 0.284 between k = 1 and k = 2; neither Clark clause is
+therefore applied.
 
 ## Method
 
@@ -283,6 +329,24 @@ part of the main k-selection pipeline described above.
   `Step01.TargetFrame` marker within each `Trial0X` defines the cycle endpoint)
 - **MVC**: Gait120 provides per-muscle maximum voluntary contractions,
   used directly for per-subject amplitude normalization
+
+### Frame alignment of the STS cycle
+
+`EMGs_raw` of each Gait120 trial is cropped to that trial's `TotalFrame`
+window (its length is always `(TotalFrame[1] - TotalFrame[0] + 1) * 20`
+samples), while `Step01.TargetFrame` is given in absolute mocap frames.
+The cycle is therefore sliced as
+`[(TargetFrame[0] - TotalFrame[0]) * 20, (TargetFrame[1] - TotalFrame[0] + 1) * 20)`.
+Versions before 2026-10-15 used `(TargetFrame[0] - 1) * 20`, which is only
+correct when `TotalFrame` starts at frame 1. That held for 32 of the 99
+cycles. The other 67 started 6 to 144 mocap frames (0.06 to 1.44 s) too late,
+and 19 of those were also cut short at the end of the recording (for example S013 T1:
+960 of 2740 samples). These counts are printed by `scripts/check_sts_edges.py`
+(`results/sts_cycle_edges.txt`). `StsTrial.cycle_samples` now raises if `TargetFrame`
+lies outside `TotalFrame` or if the EMG length does not match
+`TotalFrame`. The walking track (`src/walking.py`) uses the same offset.
+Fixed and rerun on 2026-10-15; all STS numbers in this README come from
+the rerun (tests: `TestCycleSamples` in `tests/test_gait120.py`).
 
 ### Note on the `.mat` format
 
