@@ -1,0 +1,17 @@
+# DOI: none yet. A Zenodo DOI (and a `doi:` field) will be added when a release is tagged.
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "muscle-synergy-sts-nmf: NMF muscle synergy extraction from sit-to-stand EMG"
+authors:
+  - family-names: Chang
+    given-names: Yu-Hsin
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/hsinnearth7/muscle-synergy-sts-nmf"
+url: "https://github.com/hsinnearth7/muscle-synergy-sts-nmf"
+keywords:
+  - biomechanics
+  - muscle-synergy
+  - non-negative-matrix-factorization
+  - electromyography
+  - sit-to-stand
