@@ -799,6 +799,7 @@ pretraining.
   in Parkinson's disease. *Front Bioeng Biotechnol* 2025; 12:1445447.
 - Boo J, Seo D, Kim M, Koo S. Comprehensive human locomotion and
   electromyography dataset: Gait120. *Sci Data* 2025; 12:1023.
+  doi:10.1038/s41597-025-05391-0. Dataset: doi:10.6084/m9.figshare.27677016
 - Zeni JA Jr, Richards JG, Higginson JS. Two simple methods for
   determining gait events during treadmill and overground walking using
   kinematic data. *Gait Posture* 2008; 27(4):710-714.
@@ -806,4 +807,12 @@ pretraining.
 
 ## License
 
-MIT
+The code in this repository is released under the MIT License (see
+`LICENSE`).
+
+The files in `data/processed/` and the numeric outputs in `results/` are
+derived from the Gait120 dataset (Boo et al., 2025,
+doi:10.6084/m9.figshare.27677016), which is distributed under CC BY 4.0.
+These derived data remain under CC BY 4.0, not the MIT License; reuse
+them with attribution to Boo et al. (2025). The raw Gait120 files are
+not included.
