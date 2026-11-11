@@ -92,10 +92,12 @@ dorsiflexion/eversion role rather than a single anatomical compartment.
 NMF component ordering is permutation-ambiguous; the labels above are
 assigned post hoc from the dominant-muscle structure of this particular
 decomposition. **These labels are not the same as the Synergy 1–4
-numbering used in Yang & An (2019).** Yang's Synergy 2, for example,
-groups TA, RF, VM, and VL together as a single forward-body / hip-rise
-module, whereas the table above shows VL/RF and VM separated into two
-distinct components in the current decomposition (see
+numbering used in Yang & An (2019).** Yang & An also extracted synergies
+per trial and chose four from R² (88.7% in healthy controls), so their
+model order is not directly comparable with the pooled VAF rule here.
+Yang's Synergy 2, for example, groups TA, RF, VM, and VL together as a
+single forward-body / hip-rise module, whereas the tables above show
+TA, VL/RF and VM in separate components at both k = 3 and k = 4 (see
 [Open Methodological Questions](#open-methodological-questions)).
 
 ![Figure 1](figures/figure1_main.png)
@@ -124,14 +126,15 @@ finding**, since both directly
 relevant prior works group VL and VM together:
 
 - Clark et al. (2010) group VL and VM in a single early-stance
-  "weight-acceptance" module in healthy overground walking.
+  "weight-acceptance" module in healthy treadmill walking.
 - Yang & An (2019) group TA, RF, VM, and VL in a single Synergy 2
   (forward-body / hip-rise module) in sit-to-stand in both healthy and
   stroke subjects.
 
-The 20-healthy-young-male cohort used here is also not a population in
-which a frontal-plane knee-stability explanation would be biomechanically
-plausible, since healthy young males have minimal valgus/varus collapse
+The cohort used here (20 healthy adult males; Gait120 spans ages 20-59)
+is also not a population in which a frontal-plane knee-stability
+explanation would be biomechanically plausible, since healthy adults
+without musculoskeletal disorders have minimal valgus/varus collapse
 risk during standard sit-to-stand. Three candidate methodological
 explanations are currently being worked through:
 
