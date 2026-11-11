@@ -472,13 +472,29 @@ step 4 matches Clark exactly).
    normalization (the ``'max'`` method in `src/normalize.py`) is also
    implemented and is closer to Clark 2010's principle, though still a
    deviation because the task is sit-to-stand rather than walking.
+   The Gait120 "MVC" is not a pure MVC: Boo et al. (2025) define each
+   muscle's MVC as the larger of the MVC-trial envelope and the
+   task-specific envelope, so the reference value can depend on the
+   task. The STS pipeline uses the values stored with the SitToStand
+   trials (`ProcessedData.mat`, maximum over trials). For 19 of the 20
+   subjects these equal the values stored with the level-walking trials.
+   For S001 they differ by up to 186 % of the STS value (largest for SM;
+   per muscle the walking value is 0.55 to 2.86 times the STS value),
+   which is the `1.86e+00` printed in `results/walking_summary.txt`.
+   The STS results have not been rerun with S001 normalized by its
+   walking values.
 6. Time normalization to **100 points per cycle**
    (`scipy.signal.resample_poly`). **Deviation #6 from Clark 2010**:
    Clark uses 101 points covering 0–100% of the cycle (verbatim from
    Clark 2010 p.845: *"t = no. of strides × 101"*); this pipeline uses
    100 points (off-by-one convention). This is a minor discretization
    choice with negligible impact on NMF decomposition, but it is a
-   real off-by-one relative to Clark's spec.
+   real off-by-one relative to Clark's spec. `resample_poly` pads each
+   cycle with zeros at its ends, which attenuates the first sample of
+   every cycle: the mean envelope over all cycles and muscles is 0.0093
+   at t = 0 against 0.0200 at t = 1 (`results/sts_cycle_edges.txt`).
+   This is the dip at 0 % in Figure 1 B and D. The results have not
+   been rerun with an edge-preserving resampler.
 7. NMF decomposition via `sklearn.decomposition.NMF`
    (`init='nndsvda'`, `max_iter=1000`, with a 1 nndsvda + 49 random
    restart policy keeping the lowest-Frobenius-error run). **Note**:
@@ -536,8 +552,9 @@ part of the main k-selection pipeline described above.
 
 - **Task**: Sit-to-stand with marker-based STS cycle boundaries (the
   `Step01.TargetFrame` marker within each `Trial0X` defines the cycle endpoint)
-- **MVC**: Gait120 provides per-muscle maximum voluntary contractions,
-  used directly for per-subject amplitude normalization
+- **MVC**: Gait120 provides per-muscle MVC reference values, used
+  directly for per-subject amplitude normalization (Gait120 defines them
+  as the larger of the MVC-trial and task envelopes; see Method step 5)
 
 ### Frame alignment of the STS cycle
 
@@ -556,6 +573,15 @@ lies outside `TotalFrame` or if the EMG length does not match
 `TotalFrame`. The walking track (`src/walking.py`) uses the same offset.
 Fixed and rerun on 2026-10-15; all STS numbers in this README come from
 the rerun (tests: `TestCycleSamples` in `tests/test_gait120.py`).
+
+Many STS cycles sit close to the edge of the cropped EMG trial. 44 of the
+99 cycles start or end within 0.25 s of it (42 with less than 0.25 s
+before the cycle, 7 with less than 0.25 s after it), and 24 start at EMG
+sample 0 (median lead-in 0.29 s; `results/sts_cycle_edges.txt`). There
+the zero-lag band-pass and 4 Hz envelope filters depend on the edge
+padding in `src/preprocess.py`, so the envelope at the start of these
+cycles is less reliable. The walking track has the same issue (57 of 185
+strides). No sensitivity rerun without these cycles has been done.
 
 ### Note on the `.mat` format
 
