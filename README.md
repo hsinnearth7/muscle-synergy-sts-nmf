@@ -145,8 +145,9 @@ explanations are currently being worked through:
    out of 1 `nndsvda` + 49 random initializations (see Method step 7).
    At k = 3 the retained W is stable across restarts: the five
    lowest-error runs of the main batch and the best runs of three
-   further batches of 50 random seeds (seeds 50-199) all match it with
-   cosine ≥ 0.999 per component (`scripts/run_restart_stability.py`,
+   further batches of 50 random seeds (seeds 50-199) all match it: the
+   minimum matched cosine is 0.9967 among the five main-batch runs and
+   0.9991 across the three independent batches (`scripts/run_restart_stability.py`,
    `results/restart_stability_k3.txt`). Restart stability at k = 4 has
    not been tested.
 2. **Preprocessing asymmetry**: VL and VM MVC normalization, envelope
