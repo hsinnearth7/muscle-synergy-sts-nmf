@@ -27,8 +27,10 @@ conventions of the muscle synergy literature.
 At **k = 3** on **20 healthy male adults** (Gait120 subjects S001–S020,
 99 sit-to-stand cycles, 12 right lower-limb muscles):
 
-- **Global VAF = 0.904**, the smallest k meeting this project's
-  global-VAF rule (≥ 0.90; 0.849 at k = 2). k = 3 clears the threshold
+- **Global VAF = 0.904**, the smallest k meeting the
+  global side of this project's dual rule (global ≥ 0.90 and per-muscle
+  ≥ 0.90, with a global-only fallback; 0.849 at k = 2). The per-muscle
+  side is met at no k, so the fallback selects k = 3, which clears the threshold
   by only 0.004 (0.9043), so the choice of k depends on the exact
   software versions (see [Reproduce](#reproduce)). The global threshold
   is a local choice adapted from Clark et al. (2010); Clark set no
@@ -621,7 +623,7 @@ muscle-synergy-sts-nmf/
 |   |-- walking_figure.py     # walking validation figure (4 panels)
 |-- scripts/
 |   |-- build_v_matrix.py     # preprocess + segment + MVC normalize
-|   |-- run_nmf.py            # NMF sweep + global-VAF k selection
+|   |-- run_nmf.py            # NMF sweep + dual-rule k selection (global fallback)
 |   |-- make_figure1.py       # render figures/figure1_main.png
 |   |-- run_sensitivity.py    # per-subject + unit-variance sensitivity analyses
 |   |-- run_walking.py        # level-walking validation against Clark 2010
@@ -672,7 +674,7 @@ conda activate synergy-sts
 
 # Run the pipeline end-to-end
 python scripts/build_v_matrix.py   # preprocess + segment + MVC normalize
-python scripts/run_nmf.py          # NMF sweep + global-VAF k selection
+python scripts/run_nmf.py          # NMF sweep + dual-rule k selection (global fallback)
 python scripts/make_figure1.py     # render figures/figure1_main.png
 python scripts/run_sensitivity.py  # per-subject + unit-variance sensitivity (~4 min)
 python scripts/run_sensitivity.py --k-report 3  # same, summaries at k = 3 (*_k3 files)
@@ -707,8 +709,8 @@ from the humanities into computational biomechanics, with substantial help
 from generative-AI coding assistants (Claude, ChatGPT) used as a learning
 partner and pair programmer, alongside online tutorials and the published
 methods of Clark et al. (2010) and Yang & An (2019). The design decisions,
-the choice of methods (Clark 2010-adapted protocol, global-VAF k
-selection, Hungarian alignment), and the interpretation of the results are the author's own;
+the choice of methods (Clark 2010-adapted protocol, dual-rule k
+selection with global fallback, Hungarian alignment), and the interpretation of the results are the author's own;
 the implementation polish reflects AI tooling, and the author is still
 working hands-on to consolidate her understanding of every design choice.
 
