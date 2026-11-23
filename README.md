@@ -76,7 +76,8 @@ keep their muscle groupings and a fourth, late-phase component appears:
 
 *Note on the k = 4 "Late-phase posterior chain" row*: with Gait120's convention
 (see Dataset section below), `SL` and `SM` here are the soleus lateral
-and medial heads (both plantarflexors), `PB` is peroneus brevis (foot
+and medial electrode sites (both over the soleus, a plantarflexor; not
+anatomical heads, see the Dataset section), `PB` is peroneus brevis (foot
 eversion, weak plantarflexion), and `BF` is biceps femoris (a hamstring,
 knee flexor). Three of the four are plantarflexor-side muscles; BF is
 grouped in by the NMF allocation despite being mechanically a hamstring,
