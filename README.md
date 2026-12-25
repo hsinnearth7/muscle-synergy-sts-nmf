@@ -15,8 +15,8 @@ A Python NMF muscle synergy pipeline adapted from Clark et al. (2010,
 ## Motivation
 
 A self-study implementation of a muscle synergy protocol adapted from
-Clark et al. (2010), done as preparation for computational research in Parkinson's
-disease (PD) rehabilitation. The pipeline focuses on sit-to-stand (STS)
+Clark et al. (2010), done to learn the standard analysis by building it on
+public data. The pipeline focuses on sit-to-stand (STS)
 transitions, since STS is a clinically sensitive task for identifying
 motor impairment (Yang & An, 2019), and uses non-negative matrix
 factorization as the dimensionality-reduction step following the
@@ -493,12 +493,14 @@ step 4 matches Clark exactly).
    Clark 2010 p.845: *"t = no. of strides × 101"*); this pipeline uses
    100 points (off-by-one convention). This is a minor discretization
    choice with negligible impact on NMF decomposition, but it is a
-   real off-by-one relative to Clark's spec. `resample_poly` pads each
-   cycle with zeros at its ends, which attenuates the first sample of
-   every cycle: the mean envelope over all cycles and muscles is 0.0093
-   at t = 0 against 0.0200 at t = 1 (`results/sts_cycle_edges.txt`).
-   This is the dip at 0 % in Figure 1 B and D. The results have not
-   been rerun with an edge-preserving resampler.
+   real off-by-one relative to Clark's spec. `resample_poly` treats the
+   samples outside each cycle as zeros, so both ends of every cycle are
+   distorted: the first sample is attenuated and the samples next to it
+   and at the end overshoot. The mean envelope over all cycles and
+   muscles is 0.0093 at t = 0 against 0.0200 at t = 1, and 0.0437 at
+   t = 98 against 0.0494 at t = 99 (`results/sts_cycle_edges.txt`).
+   The dip at 0 % in Figure 1 B and D is the visible part. The results
+   have not been rerun with an edge-preserving resampler.
 7. NMF decomposition via `sklearn.decomposition.NMF`
    (`init='nndsvda'`, `max_iter=1000`, with a 1 nndsvda + 49 random
    restart policy keeping the lowest-Frobenius-error run). **Note**:
@@ -519,7 +521,14 @@ step 4 matches Clark exactly).
    documented as an open question
    (see [Open Methodological Questions](#open-methodological-questions)).
    VAF is computed using the uncentered formulation described by
-   Ting & Chvatal (2010).
+   Ting & Chvatal (2010). With a centered denominator the same k = 3
+   fit gives 0.862 (centered on the grand mean of V) or 0.820 (centered
+   on each muscle's mean), both below 0.90, so selecting k = 3 depends
+   on the uncentered convention. VL, VM and TA carry 79.8% of the
+   squared signal, and keeping only those three rows, with no synergy
+   at all, already gives an uncentered global VAF of 0.798. Computed
+   from `data/processed/V_matrix.npy`, `results/W_final.npy` and
+   `results/H_final.npy`.
 
 *Note*: cross-subject synergy alignment via Hungarian matching
 (`src/align.py`) is implemented as an auxiliary tool for exploratory
@@ -716,45 +725,33 @@ selection with global fallback, Hungarian alignment), and the interpretation of 
 the implementation polish reflects AI tooling, and the author is still
 working hands-on to consolidate her understanding of every design choice.
 
-## Future Work
+## Next Steps
 
-This pipeline is a preliminary step toward a Master's thesis extending
-muscle synergy analysis to Parkinson's disease (PD) longitudinal cohorts.
-The planned working hypothesis is **temporal-before-structural degradation**,
-informed by Braak staging and Cheung et al.'s (2012) three
-**upper-limb post-stroke** synergy reorganization modes (preservation,
-merging, and fractionation; Cheung et al. derived this framework from
-upper-limb EMG of 31 stroke patients spanning acute to chronic
-post-stroke durations, with the fractionation subset restricted to n
-= 18 chronic patients per their Fig. 4D, and its direct applicability
-to lower-limb STS reorganization in PD is itself one of the empirical
-questions this thesis would test). Following Allen et al. (2017, as cited
-in Lanzani et al. 2025), the structural features tracked will be **module
-distinctness and inter-synergy cosine similarity** rather than synergy
-count itself, which Allen showed to be an unreliable marker of
-neuromuscular control change in PD.
+This repository is a methods exercise on healthy adults. It contains no
+patient data and supports no clinical claim. Earlier versions of this
+README described an extension to Parkinson's disease; that is no longer
+the planned direction.
 
-A first-order prediction, cautiously extrapolated from Yang & An (2019)'s
-stroke findings, is that the temporal features of the hip-raising synergy
-(Yang & An 2019's Synergy 2, containing TA + RF + VM + VL as a single
-forward-body / hip-rise module) will decline earliest in PD due to
-bradykinesia. Whether this extrapolation holds across disease mechanisms
-(cortical damage in stroke versus basal ganglia dysfunction in PD) is
-itself an empirical question the thesis would test.
+The checks still open for this analysis are:
 
-### Transfer learning note
+- a preprocessing audit of the EMG pipeline;
+- a rerun without the cycles that lie close to the edge of a trial;
+- a rerun with an edge-preserving resampler;
+- a rerun with S001 normalized by its walking MVC values;
+- a restart-stability test at k = 4;
+- a test of whether components match across subjects.
 
-This Gait120 pipeline will **not** serve as a pretraining substrate for
-the planned three-level transfer learning (healthy → stroke → PD),
-because Gait120's 12 right lower-limb muscles do not cover the 15-muscle
-configuration used by Yang & An (2019). Yang & An (p.2120) measure five
-trunk and hip muscles that Gait120 omits entirely — RA (rectus
-abdominis), EO (abdominal external oblique), ES (erector spine,
-Yang's spelling), GMAX (gluteus maximus), and GMED (gluteus medius) —
-while Gait120 adds one distal lower-limb channel (PB, peroneus
-brevis) that Yang & An do not use and splits its soleus measurement
-into two electrodes (`SM` soleus medialis + `SL` soleus lateralis)
-where Yang & An use a single `SOL` channel.
+### Channel differences from Yang & An (2019)
+
+The synergies reported here cannot be mapped channel by channel onto
+those of Yang & An (2019), because the two muscle sets differ. Yang & An
+(p.2120) record 15 muscles, including five trunk and hip muscles that
+Gait120 omits: RA (rectus abdominis), EO (abdominal external oblique),
+ES (erector spine, Yang's spelling), GMAX (gluteus maximus), and GMED
+(gluteus medius). Gait120 adds PB (peroneus brevis), which Yang & An do
+not use, and splits its soleus measurement into two electrodes (`SM`
+soleus medialis + `SL` soleus lateralis) where Yang & An use a single
+`SOL` channel.
 
 **Medial hamstring mismatch (important)**: Yang & An's `SEMI`
 explicitly denotes **semimembranosus** (p.2120, verbatim:
@@ -772,11 +769,7 @@ GL/GASL, PL/PER, and soleus (Gait120's SM+SL averaged against Yang's
 single SOL). Medial hamstring is **not** a shared channel (Yang
 records semimembranosus, Gait120 records semitendinosus). Yang-only
 (6): RA, EO, ES, GMED, GMAX, SEMI. Gait120-only (3): ST, PB, and the
-second soleus electrode. The channel mismatch makes direct encoder
-transfer impractical even before the hamstring disambiguation.
-Gait120 instead serves as this preliminary self-study substrate, and
-the laboratory's own 15-muscle healthy data will be used for Level 1
-pretraining.
+second soleus electrode.
 
 ## Citations
 
@@ -787,20 +780,11 @@ pretraining.
 - Yang N, An Q, Kogami H, et al. Temporal features of muscle synergies
   in sit-to-stand motion reflect the motor impairment of post-stroke
   patients. *IEEE Trans Neural Syst Rehabil Eng* 2019; 27(10):2118–2127.
-- Cheung VCK, Turolla A, Agostini M, et al. Muscle synergy patterns as
-  physiological markers of motor cortical damage. *PNAS* 2012;
-  109(36):14652–14656.
 - Ting LH, Chvatal SA. Decomposing muscle activity in motor tasks:
   methods and interpretation. In: Danion F, Latash M (eds.), *Motor
   Control: Theories, Experiments, and Applications*. Oxford University
   Press, 2010, p. 102-138. (Source of the uncentered VAF formulation used
   in `src/vaf.py` and of the unit-variance scaling convention.)
-- Allen JL, et al. *J Neurophysiol* 2017. (Encountered via Lanzani et al.
-  2025; cited for the warning that synergy count alone is not a reliable
-  marker of neuromuscular control change in Parkinson's disease.)
-- Lanzani V, Brambilla C, Scano A. A methodological scoping review on
-  EMG processing and synergy-based results in muscle synergy studies
-  in Parkinson's disease. *Front Bioeng Biotechnol* 2025; 12:1445447.
 - Boo J, Seo D, Kim M, Koo S. Comprehensive human locomotion and
   electromyography dataset: Gait120. *Sci Data* 2025; 12:1023.
   doi:10.1038/s41597-025-05391-0. Dataset: doi:10.6084/m9.figshare.27677016
