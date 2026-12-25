@@ -521,7 +521,14 @@ step 4 matches Clark exactly).
    documented as an open question
    (see [Open Methodological Questions](#open-methodological-questions)).
    VAF is computed using the uncentered formulation described by
-   Ting & Chvatal (2010).
+   Ting & Chvatal (2010). With a centered denominator the same k = 3
+   fit gives 0.862 (centered on the grand mean of V) or 0.820 (centered
+   on each muscle's mean), both below 0.90, so selecting k = 3 depends
+   on the uncentered convention. VL, VM and TA carry 79.8% of the
+   squared signal, and keeping only those three rows, with no synergy
+   at all, already gives an uncentered global VAF of 0.798. Computed
+   from `data/processed/V_matrix.npy`, `results/W_final.npy` and
+   `results/H_final.npy`.
 
 *Note*: cross-subject synergy alignment via Hungarian matching
 (`src/align.py`) is implemented as an auxiliary tool for exploratory
