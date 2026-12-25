@@ -493,12 +493,14 @@ step 4 matches Clark exactly).
    Clark 2010 p.845: *"t = no. of strides × 101"*); this pipeline uses
    100 points (off-by-one convention). This is a minor discretization
    choice with negligible impact on NMF decomposition, but it is a
-   real off-by-one relative to Clark's spec. `resample_poly` pads each
-   cycle with zeros at its ends, which attenuates the first sample of
-   every cycle: the mean envelope over all cycles and muscles is 0.0093
-   at t = 0 against 0.0200 at t = 1 (`results/sts_cycle_edges.txt`).
-   This is the dip at 0 % in Figure 1 B and D. The results have not
-   been rerun with an edge-preserving resampler.
+   real off-by-one relative to Clark's spec. `resample_poly` treats the
+   samples outside each cycle as zeros, so both ends of every cycle are
+   distorted: the first sample is attenuated and the samples next to it
+   and at the end overshoot. The mean envelope over all cycles and
+   muscles is 0.0093 at t = 0 against 0.0200 at t = 1, and 0.0437 at
+   t = 98 against 0.0494 at t = 99 (`results/sts_cycle_edges.txt`).
+   The dip at 0 % in Figure 1 B and D is the visible part. The results
+   have not been rerun with an edge-preserving resampler.
 7. NMF decomposition via `sklearn.decomposition.NMF`
    (`init='nndsvda'`, `max_iter=1000`, with a 1 nndsvda + 49 random
    restart policy keeping the lowest-Frobenius-error run). **Note**:
