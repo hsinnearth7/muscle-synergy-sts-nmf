@@ -18,7 +18,7 @@ A self-study implementation of a muscle synergy protocol adapted from
 Clark et al. (2010), done to learn the standard analysis by building it on
 public data. The pipeline focuses on sit-to-stand (STS)
 transitions, since STS is a clinically sensitive task for identifying
-motor impairment (Yang & An, 2019), and uses non-negative matrix
+motor impairment (Yang et al., 2019), and uses non-negative matrix
 factorization as the dimensionality-reduction step following the
 conventions of the muscle synergy literature.
 
@@ -56,7 +56,7 @@ plantarflexors and hamstrings are left mostly unexplained (SL 0.495,
 GM 0.477, ST 0.459, SM 0.299).
 
 **Secondary result at k = 4** (not the rule's choice; reported for
-comparison with the four STS synergies of Yang & An 2019): global VAF
+comparison with the four STS synergies of Yang et al. 2019): global VAF
 0.941, minimum per-muscle VAF 0.594 on GM. The three components above
 keep their muscle groupings and a fourth, late-phase component appears:
 
@@ -95,7 +95,7 @@ dorsiflexion/eversion role rather than a single anatomical compartment.
 NMF component ordering is permutation-ambiguous; the labels above are
 assigned post hoc from the dominant-muscle structure of this particular
 decomposition. **These labels are not the same as the Synergy 1–4
-numbering used in Yang & An (2019).** Yang & An also extracted synergies
+numbering used in Yang et al. (2019).** Yang et al. also extracted synergies
 per trial and chose four from R² (88.7% in healthy controls), so their
 model order is not directly comparable with the pooled VAF rule here.
 Yang's Synergy 2, for example, groups TA, RF, VM, and VL together as a
@@ -130,7 +130,7 @@ relevant prior works group VL and VM together:
 
 - Clark et al. (2010) group VL and VM in a single early-stance
   "weight-acceptance" module in healthy treadmill walking.
-- Yang & An (2019) group TA, RF, VM, and VL in a single Synergy 2
+- Yang et al. (2019) group TA, RF, VM, and VL in a single Synergy 2
   (forward-body / hip-rise module) in sit-to-stand in both healthy and
   stroke subjects.
 
@@ -243,7 +243,7 @@ lowest error kept, fixed seeds 0-49); runtime about 4 min (175 s
 per-subject, 75 s unit-scaling). Outputs: `results/sensitivity_*.txt|csv`.
 Fixed-order summaries are written at k = 4 by default (unsuffixed files,
 for comparability with earlier versions and the four synergies of
-Yang & An 2019) and at the rule-selected k = 3 with
+Yang et al. 2019) and at the rule-selected k = 3 with
 `--k-report 3` (files `results/sensitivity_*_k3.*`). The k sweeps and
 k choices are the same in both runs; only the fixed-order summaries
 differ. The reference W for component matching is the pooled fit at the
@@ -719,7 +719,7 @@ This pipeline was built as a learning project by an applicant transitioning
 from the humanities into computational biomechanics, with substantial help
 from generative-AI coding assistants (Claude, ChatGPT) used as a learning
 partner and pair programmer, alongside online tutorials and the published
-methods of Clark et al. (2010) and Yang & An (2019). The design decisions,
+methods of Clark et al. (2010) and Yang et al. (2019). The design decisions,
 the choice of methods (Clark 2010-adapted protocol, dual-rule k
 selection with global fallback, Hungarian alignment), and the interpretation of the results are the author's own;
 the implementation polish reflects AI tooling, and the author is still
@@ -741,24 +741,24 @@ The checks still open for this analysis are:
 - a restart-stability test at k = 4;
 - a test of whether components match across subjects.
 
-### Channel differences from Yang & An (2019)
+### Channel differences from Yang et al. (2019)
 
 The synergies reported here cannot be mapped channel by channel onto
-those of Yang & An (2019), because the two muscle sets differ. Yang & An
+those of Yang et al. (2019), because the two muscle sets differ. Yang et al.
 (p.2120) record 15 muscles, including five trunk and hip muscles that
 Gait120 omits: RA (rectus abdominis), EO (abdominal external oblique),
 ES (erector spine, Yang's spelling), GMAX (gluteus maximus), and GMED
-(gluteus medius). Gait120 adds PB (peroneus brevis), which Yang & An do
+(gluteus medius). Gait120 adds PB (peroneus brevis), which Yang et al. do
 not use, and splits its soleus measurement into two electrodes (`SM`
-soleus medialis + `SL` soleus lateralis) where Yang & An use a single
+soleus medialis + `SL` soleus lateralis) where Yang et al. use a single
 `SOL` channel.
 
-**Medial hamstring mismatch (important)**: Yang & An's `SEMI`
+**Medial hamstring mismatch (important)**: Yang et al.'s `SEMI`
 explicitly denotes **semimembranosus** (p.2120, verbatim:
 *"biceps femoris long head (BF), semimembranosus (SEMI)"*), whereas
 Gait120's `ST` denotes **semitendinosus**. These are two distinct
 muscles of the medial hamstring group, adjacent but anatomically
-separate; they cannot be treated as interchangeable. Yang & An also
+separate; they cannot be treated as interchangeable. Yang et al. also
 specify `BF` as the **long head** of biceps femoris, whereas Gait120's
 `BF` is unspecified (surface EMG typically accesses the long head, so
 the overlap is plausible but not guaranteed).
